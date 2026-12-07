@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aethérys — La Guerre des Fragments (prototype v0.6.3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07060a; --panel: rgba(16,13,20,.88); --panel2: #1e1a24; --line: rgba(232,199,122,.28); --text: #f1eadb; --muted: #a89f92;
+    --fil: #8fd8ff; --hp: #ff6b6b; --en: #ffd25c; --target: #7dff9c; --gold: #e8c77a; --gold2: #b48a3c;
+    --me: #e8c77a; --foe: #e8c77a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font: 14px/1.45 Georgia, "Times New Roman", serif; min-height: 100vh;
+    background: radial-gradient(ellipse at 50% -10%, #2a2232 0%, #110e16 45%, var(--bg) 80%) fixed; }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background: radial-gradient(circle at 20% 80%, rgba(232,199,122,.05), transparent 40%), radial-gradient(circle at 85% 30%, rgba(143,216,255,.04), transparent 40%); }
+  button, select, input { font: inherit; color: var(--text); background: linear-gradient(180deg, #2a2330, #17131c); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.4); }
+  button { cursor: pointer; letter-spacing: .02em; }
+  button:hover:not(:disabled) { border-color: var(--gold); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 10px rgba(232,199,122,.25); }
+  button:disabled { opacity: .38; cursor: default; }
+  button.primary { background: linear-gradient(180deg, #8a6a2e, #4e3912); border-color: var(--gold); color: #fff4d6; font-weight: 700; text-shadow: 0 1px 2px #000; }
+  h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
+  h3 { color: var(--gold); letter-spacing: .04em; font-variant: small-caps; font-size: 19px; }
+  .muted { color: var(--muted); }
+  .ui { font-family: system-ui, "Segoe UI", sans-serif; }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.2)); }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .28em; font-variant: small-caps; font-weight: 700;
+    background: linear-gradient(180deg, #fff1c9, #e8c77a 45%, #9c7330); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header .spacer { flex: 1; }
+  .orn { color: var(--gold2); letter-spacing: .4em; }
+
+  /* panneaux ornés */
+  .box, .playerbar, #zoom, #log, .banner, .gcard { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(232,199,122,.12), 0 6px 20px rgba(0,0,0,.45); }
+
+  /* --- accueil --- */
+  .page { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+  .box { padding: 18px 20px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .factions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .fpick { position: relative; border: 2px solid color-mix(in srgb, var(--fc) 45%, #000); border-radius: 10px; overflow: hidden; cursor: pointer; min-height: 170px;
+    background-size: cover; background-position: center 25%; transition: transform .15s, box-shadow .15s; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .fpick:hover { transform: translateY(-3px); box-shadow: 0 0 18px color-mix(in srgb, var(--fc) 50%, transparent); }
+  .fpick .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 15%, rgba(0,0,0,.88) 72%); }
+  .fpick .in { position: relative; padding: 84px 14px 12px; }
+  .fpick h3 { margin: 0; font-size: 21px; text-shadow: 0 2px 6px #000; }
+  .fpick .tag { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 2px 10px; border-radius: 10px; background: rgba(0,0,0,.7); border: 1px solid var(--fc); }
+  .fpick.me { box-shadow: 0 0 0 3px var(--fc), 0 0 24px var(--fc); border-color: var(--fc); }
+  .fpick.foe { box-shadow: 0 0 0 3px #ff6b6b, 0 0 18px #ff6b6b; border-color: #ff6b6b; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--gold); font-weight: normal; font-variant: small-caps; }
+  progress { width: 100%; accent-color: var(--gold); }
+
+  /* --- collection --- */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: 16px; }
+  .gcard { padding: 8px; }
+  .gcard img { width: 100%; border-radius: 8px; display: block; }
+  .gcard .proto { font-size: 12px; margin-top: 6px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs button.on { border-color: var(--gold); background: linear-gradient(180deg, #5a4220, #2c2010); }
+
+  /* --- cartes en calques : illustration + cadre de faction + textes et valeurs du jeu --- */
+  .card { position: relative; width: 150px; aspect-ratio: 2 / 3; border-radius: 3cqw; container-type: inline-size; cursor: default; user-select: none;
+    background: #000; transition: transform .15s; box-shadow: 0 4px 12px rgba(0,0,0,.6); flex: none; overflow: hidden; font-family: "Alegreya", Georgia, serif; }
+  .card.big { width: 280px; margin: 0 auto; }
+  .card .la { position: absolute; background-size: 100% 100%; }
+  .card .lf { position: absolute; inset: 0; background-size: 100% 100%; pointer-events: none; }
+  .card .t { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; white-space: nowrap; line-height: 1.1; }
+  .card .nm { font-weight: 700; font-size: 6.3cqw; color: var(--cn); text-shadow: var(--sh); }
+  .card .rar { font-weight: 700; font-size: 4.3cqw; -webkit-text-stroke: 0.7cqw #1a1008; paint-order: stroke fill; }
+  .card .ty { font-weight: 700; font-size: 4.6cqw; color: var(--cn); text-shadow: var(--sh); }
+  .card .tx { flex-direction: column; align-items: stretch; justify-content: center; gap: 1.6cqw; white-space: normal; text-align: left; font-size: 4.4cqw; line-height: 1.17; color: var(--ct); }
+  .card .tx.s2 { font-size: 3.95cqw; } .card .tx.s3 { font-size: 3.55cqw; gap: 1cqw; }
+  .card .tx b { color: var(--cb); }
+  .card .fl { white-space: normal; font-style: italic; font-size: 3.9cqw; line-height: 1.15; color: var(--cf); }
+  .card .num { position: absolute; width: 18cqw; height: 18cqw; margin: -9cqw 0 0 -9cqw; display: flex; align-items: center; justify-content: center;
+    font: 700 12.5cqw/1 "Alegreya", Georgia, serif; color: #fff; text-shadow: 0 0 1.2cqw #000, 0 0.5cqw 1cqw #000, 0 0 0.4cqw #000; }
+  .card .num.buff { color: #b8ff8a; } .card .num.nerf, .card .num.dmg { color: #ff9a9a; }
+  .card:not(.big) .ty, .card:not(.big) .rar, .card:not(.big) .fl { display: none; }
+  .card:not(.big) .tx { font-size: 6cqw; text-align: center; align-items: center; color: var(--cb); font-weight: 700; }
+  .card .badges { position: absolute; top: 15%; right: 6%; display: flex; flex-direction: column; gap: 1cqw; font-size: 9cqw; filter: drop-shadow(0 0 1cqw #000); }
+  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .card.frozen::after { background: linear-gradient(160deg, rgba(190,240,255,.45), rgba(110,190,255,.12) 50%, rgba(190,240,255,.35)); box-shadow: inset 0 0 0 2px #bfefff, 0 0 16px #6cc4f0; }
+  .card.summoned { filter: brightness(.82); }
+
+  .target { border-color: var(--target) !important; box-shadow: 0 0 0 3px var(--target), 0 0 18px rgba(125,255,156,.6) !important; cursor: pointer !important; }
+  .card.target, .master.target { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.03); } }
+  .enter { animation: enter .55s ease-out; }
+  @keyframes enter { 0% { transform: scale(.4) rotate(-8deg); opacity: 0; filter: brightness(3); } 70% { transform: scale(1.08); } 100% { transform: none; } }
+  .hit { animation: hit .45s; }
+  @keyframes hit { 25% { transform: translateX(-5px); filter: brightness(2) sepia(1) hue-rotate(-40deg); } 75% { transform: translateX(5px); } }
+
+  details summary { cursor: pointer; color: var(--gold); }
+  .help { font-size: 13px; }
+  .help li { margin-bottom: 4px; }
+  /* =================== ARÈNE (scène 1344 × 756, décor tiré de la maquette) =================== */
+  #game { position: fixed; inset: 0; background: #07090a; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1344px; height: 756px; overflow: hidden; color: #f3ead6;
+    font-family: "Alegreya", Georgia, serif; background: url(assets/ui/bg.jpg) 0 0 / 1344px 756px no-repeat; }
+  #stage * { box-sizing: border-box; }
+  #stage .abs { position: absolute; }
+  #stage button { font-family: "Alegreya", Georgia, serif; }
+  .tintL { filter: hue-rotate(var(--hr, 0deg)); }
+
+  /* plaques des joueurs */
+  .plate { position: absolute; top: 0; width: 340px; height: 82px; cursor: default; }
+  .plate.left { left: 0; } .plate.right { left: 1004px; }
+  .plate .pb, .plate .pt { position: absolute; inset: 0; background: 0 0 / 340px 82px no-repeat; pointer-events: none; }
+  .plate.left .pb { background-image: url(assets/ui/plate_l_base.png); } .plate.left .pt { background-image: url(assets/ui/plate_l_tint.png); }
+  .plate.right .pb { background-image: url(assets/ui/plate_r_base.png); } .plate.right .pt { background-image: url(assets/ui/plate_r_tint.png); }
+  .plate .ico { position: absolute; top: 31px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 19px;
+    filter: drop-shadow(0 0 4px rgba(0,0,0,.8)); }
+  .plate.left .ico { left: 23px; } .plate.right .ico { left: 281px; }
+  .plate .nm { position: absolute; top: 27px; font-size: 18px; white-space: nowrap; color: #f6eedc; text-shadow: 0 1px 3px #000; }
+  .plate .sb { position: absolute; top: 47px; font-size: 13px; white-space: nowrap; color: #d6ccb6; text-shadow: 0 1px 2px #000; }
+  .plate.left .nm, .plate.left .sb { left: 78px; } .plate.right .nm, .plate.right .sb { right: 72px; text-align: right; }
+  .plate .hp { position: absolute; top: 37px; width: 80px; text-align: center; font-size: 18px; font-weight: bold; color: #f8ecd6; text-shadow: 0 1px 3px #000; }
+  .plate.left .hp { left: 236px; } .plate.right .hp { left: 34px; }
+  .plate .hp i { font-style: normal; color: #f0b48a; font-size: 15px; margin-right: 4px; }
+  .plate .backs { position: absolute; top: 66px; display: flex; gap: 3px; }
+  .plate.left .backs { left: 80px; } .plate.right .backs { right: 74px; }
+  .plate .backs i { width: 9px; height: 13px; border-radius: 2px; border: 1px solid #c9a55a; background: linear-gradient(135deg, #2b3b38, #101816); }
+  .plate.active .nm { color: #fff3c4; text-shadow: 0 0 10px color-mix(in srgb, var(--pc) 80%, transparent), 0 1px 3px #000; }
+  .plate.target { cursor: pointer; } .plate.target .pb { filter: drop-shadow(0 0 8px #7dff9c) drop-shadow(0 0 3px #7dff9c); animation: pulse 1s infinite; }
+  .plate.hit .hp { animation: hitflash .5s; }
+  @keyframes hitflash { 0%, 100% { transform: none; } 30% { transform: scale(1.35); color: #ff6b6b; } }
+  .titleTxt { position: absolute; left: 560px; width: 224px; top: 27px; text-align: center; font-size: 27px; color: #f3e2b5;
+    text-shadow: 0 2px 4px #000, 0 0 12px rgba(241,212,139,.25); white-space: nowrap; letter-spacing: .01em; }
+  .menuBtn { position: absolute; left: 350px; top: 8px; font-size: 13px !important; padding: 3px 10px !important; color: #e8dcc0 !important;
+    background: rgba(10,14,12,.7) !important; border: 1px solid #8a6a2e !important; border-radius: 4px !important; }
+
+  /* colonne gauche */
+  #stage #zoom { position: absolute; left: 35px; top: 112px; width: 280px; height: 420px; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; }
+  #stage #zoom .card.big { width: 280px; margin: 0; box-shadow: 0 8px 26px rgba(0,0,0,.85); }
+  #stage #zoom .zinfo { display: none; }
+  .chTurn { position: absolute; right: 1032px; top: 553px; font-size: 15px; color: #d8cdb5; font-family: "Source Sans 3", sans-serif; }
+  #stage #log { position: absolute; left: 34px; top: 586px; width: 284px; height: 148px; padding: 0 6px 0 4px; overflow-y: auto; background: none; border: 0; box-shadow: none;
+    font: 13.5px/1.3 "Source Sans 3", "Segoe UI", sans-serif; color: #e9e0cc; scrollbar-width: thin; scrollbar-color: #8a6a2e transparent; }
+  #stage #log div { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(241,212,139,.14); }
+  #stage #log .tt { flex: none; width: 22px; color: #d9c08a; font-weight: 600; }
+  #stage #log b { color: #fff; }
+
+  /* plateau */
+  .count { position: absolute; right: 262px; top: 115px; font: 13px "Source Sans 3", sans-serif; color: #d8cdb5; }
+  #stage #prompt { position: absolute; right: 262px; top: 629px; font: 13px "Source Sans 3", sans-serif; color: #d8cdb5; white-space: nowrap; }
+  #stage #prompt.act { color: #9dffb4; }
+  #stage #prompt button { font-size: 12px; padding: 0 8px; margin-left: 6px; }
+  .riftTxt { position: absolute; left: 640px; width: 172px; top: 372px; text-align: center; font: 600 14px "Source Sans 3", sans-serif; letter-spacing: .06em;
+    text-transform: uppercase; color: #f1e6c8; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .lane { position: absolute; width: 127px; height: 169px; }
+  .lane .sl { position: absolute; inset: 0; background: 0 0 / 127px 169px no-repeat; }
+  .lane.opp .sl { background-image: url(assets/ui/slot_opp.png); filter: hue-rotate(var(--hs, 0deg)); }
+  .lane.me .sl { background-image: url(assets/ui/slot_me.png); }
+  .lane.me.empty0 .sl, .lane.me.sealed .sl { background-image: url(assets/ui/slot_me_empty.png); }
+  .lane .lbl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #efe6d0;
+    font-size: 23px; text-shadow: 0 2px 4px #000; pointer-events: none; }
+  .lane .lbl .ic { font-size: 34px; opacity: .45; filter: grayscale(.2); }
+  .lane.sealed { opacity: .38; filter: grayscale(.6); }
+  .lane.sealed .lbl { font-size: 15px; color: #b8ad96; }
+  .lane.target { cursor: pointer; }
+  .lane.target .sl { filter: drop-shadow(0 0 6px #7dff9c) drop-shadow(0 0 2px #7dff9c); animation: pulse 1s infinite; }
+  .lane.opp.target .sl { filter: hue-rotate(var(--hs, 0deg)) drop-shadow(0 0 6px #ff6b6b); }
+
+  /* carte posée */
+  .bcard { --fc: #888; position: absolute; left: -5px; top: -7px; width: 136px; height: 177px; cursor: default; user-select: none; transition: transform .15s; }
+  .bcard .fr { position: absolute; inset: 0; background: url(assets/ui/frame.png) 0 0 / 136px 177px; filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 4px 8px rgba(0,0,0,.7)); }
+  .bcard .art { position: absolute; left: 8px; top: 37px; width: 122px; height: 110px; background-size: cover; background-position: center 30%;
+    box-shadow: inset 0 0 10px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.6); }
+  .bcard .nm { position: absolute; left: 31px; width: 96px; top: 17px; height: 19px; display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 500; color: #f5ecd8; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; letter-spacing: -.01em; }
+  .bcard .ft { position: absolute; left: 31px; width: 76px; top: 150px; height: 19px; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #efe6d0; text-shadow: 0 1px 2px #000; }
+  .bcard .co, .bcard .at, .bcard .hpv { position: absolute; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+  .bcard .co { left: 4px; top: 13px; }
+  .bcard .at, .bcard .hpv { width: 31px; height: 31px; background: 0 0 / 31px 31px; }
+  .bcard .at { left: 2px; top: 144px; background-image: url(assets/ui/m_atk.png); }
+  .bcard .hpv { left: 102px; top: 144px; background-image: url(assets/ui/m_hp.png); }
+  .bcard .buff { color: #b8ff8a; } .bcard .nerf, .bcard .dmg { color: #ffb0a0; }
+  .bcard .badges { position: absolute; top: 40px; right: 10px; display: flex; flex-direction: column; gap: 1px; font-size: 15px; filter: drop-shadow(0 0 2px #000); }
+  .bcard::after { content: ""; position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; border-radius: 6px; pointer-events: none; }
+  .bcard.frozen::after { background: linear-gradient(160deg, rgba(190,240,255,.45), rgba(110,190,255,.12) 50%, rgba(190,240,255,.35)); box-shadow: 0 0 0 2px #bfefff, 0 0 16px #6cc4f0; }
+  .bcard.summoned .art { filter: brightness(.65) saturate(.8); }
+  .bcard.token .art { filter: grayscale(.4) brightness(.85); }
+  .bcard:hover { transform: translateY(-3px); }
+  .bcard:hover .fr { filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 0 8px color-mix(in srgb, var(--fc) 80%, transparent)); }
+  .bcard.target { cursor: pointer; }
+  .bcard.target .fr { filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 0 7px #ff6b6b) drop-shadow(0 0 3px #ff6b6b); animation: pulse 1s infinite; }
+  .lane.me .bcard.target .fr { filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 0 7px #7dff9c) drop-shadow(0 0 3px #7dff9c); }
+  .bcard.enter { animation: bEnter .45s ease-out; }
+  @keyframes bEnter { from { transform: translateY(-30px) scale(1.15); opacity: 0; } to { transform: none; opacity: 1; } }
+  .bcard.hit { animation: bHit .45s; }
+  @keyframes bHit { 0%, 100% { transform: none; } 20% { transform: translateX(-5px) rotate(-2deg); } 50% { transform: translateX(5px) rotate(2deg); } 70% { transform: translateX(-3px); } }
+
+  /* colonne droite */
+  .enLbl { position: absolute; left: 1137px; top: 118px; font-size: 18px; color: #f3ead6; text-shadow: 0 1px 2px #000; }
+  .enVal { position: absolute; right: 38px; top: 118px; font-size: 18px; color: #f3ead6; text-shadow: 0 1px 2px #000; }
+  .gems { position: absolute; left: 1138px; top: 155px; display: flex; gap: 4.5px; }
+  .gems i { width: 30px; height: 33px; background: url(assets/ui/gem_off.png) 0 0 / 30px 33px; }
+  .gems i.on { background-image: url(assets/ui/gem_on.png); }
+  .gems i.gone { opacity: .25; }
+  .filsRow { position: absolute; left: 1142px; top: 199px; width: 168px; display: flex; align-items: center; gap: 10px; }
+  .filsRow i { width: 15px; height: 15px; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--me) 70%, #c9a55a); background: rgba(0,0,0,.45); }
+  .filsRow i.on { background: linear-gradient(135deg, #fff, var(--me)); box-shadow: 0 0 8px var(--me); }
+  .filsRow span { margin-left: auto; font: 12px "Source Sans 3", sans-serif; color: #d8cdb5; }
+  .acts { position: absolute; left: 1114px; top: 246px; width: 216px; display: flex; gap: 4px; }
+  .acts button { flex: 1; font-size: 12px !important; padding: 3px 2px !important; border-radius: 4px !important; border: 1px solid #a07c3a !important; color: #f1e6c8 !important;
+    background: linear-gradient(180deg, rgba(44,58,47,.95), rgba(18,26,20,.95)) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acts button:hover:not(:disabled) { border-color: #f1d48b !important; box-shadow: 0 0 8px rgba(241,212,139,.5); }
+  .acts button:disabled { opacity: .4; }
+  .endw { position: absolute; left: 1108px; top: 272px; width: 230px; height: 222px; }
+  .endw .eb { position: absolute; inset: 0; background: url(assets/ui/endbtn.png) 0 0 / 230px 222px; pointer-events: none; }
+  .endbtn { position: absolute !important; left: 56px; top: 56px; width: 117px; height: 117px; border-radius: 50% !important; border: 0 !important; padding: 0 !important;
+    background: transparent !important; box-shadow: none !important; color: #fbf1d6 !important; font-size: 24px !important; line-height: 1.05;
+    text-shadow: 0 2px 3px #3a2205, 0 0 6px #5a3a0c; cursor: pointer; }
+  .endbtn:hover:not(:disabled) { background: radial-gradient(circle, rgba(255,240,190,.28), transparent 70%) !important; }
+  .endw.off .eb { filter: grayscale(.85) brightness(.6); }
+  .endw.off .endbtn { color: #bdb4a0 !important; cursor: default; }
+  .endRib { position: absolute; left: 50px; width: 130px; top: 190px; text-align: center; white-space: nowrap; font: 13px "Source Sans 3", sans-serif; color: #3b2a12; transform: rotate(-3deg); }
+  .deckN { position: absolute; left: 1206px; width: 44px; top: 624px; text-align: center; font-size: 30px; color: #f3e6c4; text-shadow: 0 2px 3px #000; }
+  .discN { position: absolute; left: 1150px; width: 156px; top: 735px; text-align: center; font: 12px "Source Sans 3", sans-serif; color: #d8cdb5; text-shadow: 0 1px 2px #000; }
+
+  /* main en éventail */
+  #stage .hand { position: absolute; left: 725px; top: 658px; width: 0; height: 0; padding: 0; margin: 0; min-height: 0; display: block; }
+  #stage .hand .card { position: absolute; left: -64px; top: 0; width: 128px; margin: 0; transform-origin: 50% 130%; z-index: 1;
+    transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)); transition: transform .18s; box-shadow: 0 6px 16px rgba(0,0,0,.8); }
+  #stage .hand .card.playable { box-shadow: 0 0 0 2px #7dff9c, 0 0 14px rgba(125,255,156,.6); }
+  #stage .hand .card:hover { transform: translateX(var(--x)) translateY(-150px) rotate(0) scale(1.35); z-index: 5; }
+  #stage .hand .card.selected { transform: translateX(var(--x)) translateY(-34px) rotate(0); z-index: 4; box-shadow: 0 0 0 3px #f1d48b, 0 0 22px rgba(241,212,139,.8); }
+  #stage .hand .card.selected:hover { transform: translateX(var(--x)) translateY(-34px) rotate(0); }
+  #stage .hand .empty { position: absolute; left: -100px; width: 200px; top: 50px; text-align: center; color: #c8bea8; font-style: italic; }
+
+  #stage #banner .over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; padding: 26px 60px; text-align: center; font-size: 36px;
+    color: #f3e2b5; border: 2px solid #c9a55a; border-radius: 10px; background: rgba(12,14,12,.94); box-shadow: 0 0 0 4px rgba(0,0,0,.5), 0 0 80px rgba(0,0,0,.95); }
+  #stage #banner .over button { font-size: 18px; margin: 14px 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="orn">✦</span><h1>Aethérys</h1><span class="orn">✦</span>
+  <span class="muted serif">La Guerre des Fragments · prototype v0.6.3</span>
+  <span class="spacer"></span>
+  <button id="btnCollection">Collection</button>
+  <button id="btnHome">Accueil</button>
+</header>
+
+<div id="setup" class="page">
+  <div class="box">
+    <h3 style="margin-top:0">Choisis ta faction</h3>
+    <p class="muted" style="margin-top:-6px">Clic : ta faction · Maj + clic (ou clic droit) : la faction adverse. Sans adversaire choisi, il est tiré au hasard.</p>
+    <div class="factions" id="factionPicks"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="btnPlay">▶ Jouer contre l'IA</button>
+      <button id="btnWatch">👁 Regarder une partie IA contre IA</button>
+      <label class="muted">Vitesse IA <select id="speed"><option value="1100">lente</option><option value="650" selected>normale</option><option value="250">rapide</option></select></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 style="margin-top:0">Simulation de masse (équilibrage)</h3>
+    <div class="row">
+      <select id="simA"></select> contre <select id="simB"></select>
+      <label>Parties <input id="simN" type="number" value="300" min="10" max="10000" step="10" style="width:90px"></label>
+      <button id="btnSim">Lancer</button>
+      <button id="btnTour">Tournoi des 6 factions</button>
+    </div>
+    <progress id="simProg" value="0" max="1" style="margin-top:10px;display:none"></progress>
+    <div id="simOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="box help">
+    <details>
+      <summary>Rappel des règles</summary>
+      <ul>
+        <li><b>But :</b> amener le Maître adverse de 12 PV à 0.</li>
+        <li><b>Deck :</b> les 7 personnages de ta faction. La carte collective n'est pas dans le deck : c'est ton <b>Éveil du Fragment</b>.</li>
+        <li><b>Énergie :</b> 2 au 1er tour (1 pour le premier joueur), +1 par tour, maximum 5. <b>Pioche :</b> on complète sa main à 3 cartes (ou +1 si on en a 3, rien à 4). Le premier joueur ne pioche pas à son 1er tour.</li>
+        <li><b>Combat :</b> en fin de tour, tes créatures attaquent de Gauche à Droite celle d'en face, qui riposte. Si l'emplacement d'en face est vide, elles frappent le Maître. <b>Percée :</b> les dégâts en trop qui tuent la créature d'en face passent au Maître. Une créature ne frappe pas le tour où elle est posée (sauf Charge). Poser une créature sur un emplacement occupé remplace (détruit) l'ancienne.</li>
+        <li><b>Éclats du Fragment :</b> +1 par créature posée, +1 quand une de tes créatures meurt, +1 quand ton Maître est touché (max +2 par tour). <b>Tension (3 Éclats)</b>, une fois par tour : -1 Énergie sur la prochaine carte, ou le pouvoir de Tension d'une de tes créatures. <b>Éveil (6 Éclats)</b>, une fois par partie : ta carte collective entre en jeu gratuitement et déclenche son effet.</li>
+        <li><b>Gel :</b> ne peut pas attaquer (la riposte reste possible) jusqu'à la fin du prochain tour de son propriétaire. <b>Envoûtement</b> (Sirène) : pareil, sans être un Gel. <b>Garde :</b> intercepte les attaques des emplacements adjacents qui toucheraient le Maître. <b>Défausse forcée :</b> l'adversaire défausse une carte au hasard.</li>
+        <li><b>Rideau :</b> à partir du 10e tour d'un joueur, son Maître perd 1 PV au début de chaque tour.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<div id="collection" class="page" style="display:none">
+  <div class="box">
+    <h3 style="margin-top:0">Collection — première édition</h3>
+    <p class="muted" style="margin-top:-6px">Illustrations et cadres du dépôt Aethérys ; nom, texte et valeurs sont ceux du prototype.</p>
+    <div class="tabs" id="colTabs"></div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</div>
+
+<div id="game" style="display:none">
+ <div id="stage">
+  <div class="plate left" id="plateTop"></div>
+  <div class="titleTxt">Arène d’Aethérys</div>
+  <button class="menuBtn" id="btnMenu">⟵ Menu</button>
+  <div class="plate right" id="plateBot"></div>
+
+  <div id="zoom"></div>
+  <div class="chTurn" id="chTurn"></div>
+  <div id="log"></div>
+
+  <div class="count" id="oppCount"></div>
+  <div id="lanes"></div>
+  <div class="riftTxt" id="riftLabel"></div>
+  <div id="prompt"></div>
+
+  <div class="enLbl">Énergie</div><div class="enVal" id="enTxt"></div>
+  <div class="gems" id="gems"></div>
+  <div class="filsRow" id="fils" title="Éclats du Fragment"></div>
+  <div class="acts"><button id="btnTension" title="Tension (3 Éclats) : −1 Énergie">⚡ Tension</button><button id="btnFil" title="Tension (3 Éclats) : pouvoir d’une créature">✦ Pouvoir</button><button id="btnApo">✨ Éveil</button></div>
+  <div class="endw" id="endw"><div class="eb"></div><button id="btnEnd" class="endbtn">Fin de<br>tour</button><div class="endRib" id="endRibbon"></div></div>
+  <div class="deckN" id="deckN"></div><div class="discN" id="discN"></div>
+
+  <div class="hand" id="hand"></div>
+  <div id="banner"></div>
+ </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+(() => {
+  const E = window.Engine, F = E.FACTIONS, C = E.CARDS;
+  const $ = (id) => document.getElementById(id);
+  let myF = 'T', foeF = null, G = null, mode = 'human', HUMAN = 0, sel = null, aiTimer = null;
+  let prevUids = new Set(), prevHp = {}, shown = {};
+  const art = (id) => `assets/art/${C[id].art}.jpg`;
+  const leader = { T: 'marionnettiste', G: 'reine', L: 'archange', F: 'roinains', A: 'roimers', N: 'druide' };
+
+  function show(view) {
+    clearTimeout(aiTimer);
+    ['setup', 'collection', 'game'].forEach((v) => $(v).style.display = v === view ? '' : 'none');
+    document.querySelector('header').style.display = view === 'game' ? 'none' : '';
+    if (view === 'game') fitStage();
+  }
+  function fitStage() {
+    const s = Math.min(innerWidth / 1344, innerHeight / 756);
+    $('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fitStage);
+
+  // ---------- Accueil ----------
+  function renderPicks() {
+    $('factionPicks').innerHTML = Object.entries(F).map(([k, f]) => `
+      <div class="fpick ${k === myF ? 'me' : ''} ${k === foeF ? 'foe' : ''}" data-f="${k}" style="--fc:${f.color};background-image:url(${art(leader[k])})">
+        <div class="veil"></div>
+        ${k === myF ? '<span class="tag">Toi</span>' : k === foeF ? '<span class="tag">Adversaire</span>' : ''}
+        <div class="in">
+          <h3 style="color:${f.color}">${f.icon} ${f.name}</h3>
+          <div class="muted serif" style="font-style:italic">${f.realm} — « ${f.motto} »</div>
+          <div style="font-size:12px;margin-top:4px">Éveil : <b>${C[f.awaken].name}</b></div>
+        </div>
+      </div>`).join('');
+    document.querySelectorAll('.fpick').forEach((el) => {
+      el.onclick = (e) => {
+        const k = el.dataset.f;
+        if (e.shiftKey) foeF = foeF === k ? null : k; else myF = k;
+        renderPicks();
+      };
+      el.oncontextmenu = (e) => { e.preventDefault(); foeF = foeF === el.dataset.f ? null : el.dataset.f; renderPicks(); };
+    });
+  }
+  renderPicks();
+  const opts = Object.entries(F).map(([k, f]) => `<option value="${k}">${f.short}</option>`).join('');
+  $('simA').innerHTML = opts; $('simB').innerHTML = opts; $('simB').value = 'G';
+
+  $('btnHome').onclick = () => show('setup');
+  $('btnPlay').onclick = () => start('human');
+  $('btnWatch').onclick = () => start('watch');
+
+  // ---------- Collection ----------
+  let colF = 'T';
+  function renderCollection() {
+    $('colTabs').innerHTML = Object.entries(F).map(([k, f]) => `<button class="${k === colF ? 'on' : ''}" data-cf="${k}">${f.icon} ${f.short}</button>`).join('');
+    document.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { colF = b.dataset.cf; renderCollection(); });
+    const f = F[colF];
+    $('gallery').innerHTML = [...f.cards, f.awaken].map((id) => {
+      const d = C[id];
+      return `<div class="gcard">${cardHTML({ id, atk: d.atk, hp: d.hp, maxHp: d.hp }, { big: true })}</div>`;
+    }).join('');
+  }
+  $('btnCollection').onclick = () => { show('collection'); renderCollection(); };
+
+  // ---------- Partie ----------
+  function start(m) {
+    mode = m; sel = null; lastZoomDefault = null; $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {};
+    const others = Object.keys(F).filter((k) => k !== myF);
+    const other = foeF || others[Math.floor(Math.random() * others.length)];
+    const labels = m === 'human' ? ['Toi', 'IA'] : ['IA bas', 'IA haut'];
+    labels[0] += ` (${F[myF].short})`; labels[1] += ` (${F[other].short})`;
+    G = E.newGame(myF, other, Math.random() < .5 ? 0 : 1, labels);
+    show('game');
+    render();
+    if (isAI(G.active)) runAI();
+  }
+  const isAI = (pi) => mode === 'watch' || pi !== HUMAN;
+  const speed = () => +$('speed').value;
+
+  // Gabarit de chaque cadre de faction (coordonnées sur une carte de 600 × 900).
+  const LAY = {
+    F: { art: [25, 71, 575, 503], cost: [62, 62], atk: [62, 808], hp: [532, 808], name: [125, 20, 430, 62], rar: [440, 22, 585, 65], type: [45, 505, 495, 545], text: [52, 560, 548, 712], flav: [112, 722, 488, 770],
+      c: { n: '#fff6e6', t: '#f3e6d4', b: '#f0b060', f: '#e8b860' } },
+    L: { art: [11, 90, 590, 502], cost: [72, 62], atk: [65, 820], hp: [535, 820], name: [152, 38, 440, 88], rar: [450, 45, 583, 90], type: [55, 503, 495, 547], text: [48, 562, 552, 660], flav: [55, 672, 545, 745],
+      c: { n: '#3b2a12', t: '#3b2a12', b: '#8a4a12', f: '#8a5a2a', light: 1 } },
+    N: { art: [40, 97, 596, 477], cost: [68, 75], atk: [68, 822], hp: [532, 822], name: [122, 42, 438, 93], rar: [472, 34, 588, 84], type: [52, 480, 490, 525], text: [48, 548, 552, 702], flav: [52, 716, 548, 772],
+      c: { n: '#2c2616', t: '#eef4e2', b: '#c8e89a', f: '#b8dca0', light: 1 } },
+    G: { art: [19, 96, 582, 505], cost: [72, 72], atk: [78, 795], hp: [522, 795], name: [130, 40, 440, 95], rar: [442, 47, 583, 100], type: [38, 510, 495, 550], text: [40, 565, 560, 712], flav: [128, 726, 472, 778],
+      c: { n: '#f4fbff', t: '#e6f2fb', b: '#a8dcff', f: '#a8d4f4' } },
+    A: { art: [20, 92, 578, 504], cost: [72, 65], atk: [78, 795], hp: [522, 795], name: [130, 42, 440, 95], rar: [447, 47, 583, 97], type: [100, 505, 490, 545], text: [48, 562, 552, 712], flav: [128, 726, 472, 776],
+      c: { n: '#f2fbf8', t: '#e4f4f0', b: '#75e4d1', f: '#9fe8d8' } },
+    T: { art: [22, 69, 579, 501], cost: [68, 68], atk: [68, 808], hp: [532, 808], name: [125, 22, 445, 65], rar: [455, 22, 585, 70], type: [45, 505, 500, 545], text: [48, 562, 552, 712], flav: [112, 724, 488, 772],
+      c: { n: '#f8f2ff', t: '#ece2f4', b: '#c9a2ff', f: '#c9a2ff' } },
+  };
+  const RARC = { Commune: '#e8e0d0', Rare: '#7cc4ff', 'Épique': '#d49cff', 'Légendaire': '#ffd36b', Jeton: '#c8c0b0' };
+  const FLAVOR = {
+    apprenti: 'Son premier ouvrage tient encore.', forgeron: 'Il a donné au fer plus qu’une forme.', runes: 'Il est le seul à lire les mots du Fragment.',
+    mineur: 'La montagne lui confie ses veines les plus riches.', nain: 'Il est toujours le premier au-devant des coups.', roinains: 'Guide, forgeron et protecteur de son peuple.',
+    freres: 'Trois frères, trois destins, une seule enclume.',
+    archange: 'Sa lumière dissipe les ombres les plus profondes.', oracle: 'L’avenir se lit dans la première lueur.', deesse: 'Au premier rayon, Soléria respire à nouveau.',
+    trinite: 'Justice, vie et renaissance sous le même soleil.', cherubin: 'Il porte une étincelle pour ceux qui doutent.', paladin: 'Derrière son bouclier, l’aube ne recule pas.',
+    seraphin: 'Un seul rayon suffit à rompre la chaîne.',
+    bigfoot: 'Il laisse passer ceux qui respectent la forêt.', arbre: 'Sous son écorce, le Fragment de la Vie palpite.', elfe: 'Les chemins de Sylvaris ont des yeux.',
+    dryade: 'Elle effleure la terre, et le sol lui répond.', fee: 'Une goutte de rosée peut changer un destin.', centaure: 'Il connaît chaque gué avant même la crue.',
+    druide: 'Il prête l’oreille aux racines les plus anciennes.', vie: 'La sagesse, la vie et la force gardent les racines.',
+    reine: 'Le froid s’incline devant sa volonté.', bonhomme: 'Même brisé, il garde le passage.', dragon: 'Sous ses ailes, le ciel lui-même se fige.',
+    loup: 'Le premier que vous voyez n’est jamais seul.', noel: 'Il veille sur les hauteurs et protège ceux qui les parcourent.', viking: 'La tempête ne lui a jamais barré la route.',
+    yeti: 'Une force brute née des sommets.', cimes: 'Tant qu’ils veillent, le glacier tient.',
+    sirene: 'Ceux qui l’écoutent oublient de remonter.', crabe: 'Les vagues polissent sa carapace. Les lames aussi.', gardien: 'Il veille là où la lumière s’arrête.',
+    kraken: 'Le premier tentacule n’est qu’un avertissement.', leviathan: 'Les cités s’effacent dans son sillage.', pirate: 'Il prélève encore sa part sur chaque épave.',
+    roimers: 'La surface a oublié les siens. Lui s’en souvient.', monstres: 'Même le Roi des Mers redoute leur retour.',
+    epouvantail: 'Les corbeaux sont les premiers à fuir.', faucheuse: 'Elle récolte toujours ce qui doit finir…', sorciere: 'À Noctéris, même les murmures portent malheur.',
+    cavalier: 'Sa course ne s’arrête jamais, même dans la mort.', fossoyeur: 'Il ferme les tombes. Il sait aussi les rouvrir.', marionnettiste: 'Jeu, fils et volonté… tout n’est qu’illusion.',
+    pantin: 'Il ne ressent rien… mais il obéit à une volonté bien plus terrible.', maitres: 'Un fil a cédé. Lequel des deux tient les autres ?',
+  };
+  const box = (b) => `left:${b[0] / 6}%;top:${b[1] / 9}%;width:${(b[2] - b[0]) / 6}%;height:${(b[3] - b[1]) / 9}%`;
+  const ctr = (p) => `left:${p[0] / 6}%;top:${p[1] / 9}%`;
+
+  // Résumé court : noms des capacités.
+  function shortText(d) {
+    const names = d.text.split(/(?<=\.)\s+/).map((s) => s.split(' : ')[0]).filter((s) => s.length < 32);
+    return names.map((n) => n.replace(/\.$/, '')).join(' · ');
+  }
+  function abilities(d) {
+    return d.text.split(/(?<=\.)\s+(?=[A-ZÉÈÀÂÎÔÛŒ][^:.]{1,40} : )/)
+      .map((p) => `<div>${p.replace(/^([^:.]{1,40}) : /, '<b>$1 :</b> ')}</div>`).join('');
+  }
+
+  function cardHTML(c, o = {}) {
+    const d = C[c.id], f = F[d.f], L = LAY[d.f];
+    if (c.uid !== undefined) shown[c.uid] = { c, owner: o.owner, lane: o.lane };
+    const cls = ['card'];
+    if (o.big) cls.push('big');
+    if (d.token) cls.push('token');
+    if (c.frozen) cls.push('frozen');
+    if (o.board && c.summoned && !d.charge) cls.push('summoned');
+    if (o.extra) cls.push(...o.extra);
+    const atk = o.lane !== undefined ? E.effAtk(G, o.owner, o.lane) : c.atk;
+    const badges = [c.frozen ? '❄️' : '', c.charm ? '🎶' : '', c.weak ? '🌀' : '', c.ward ? '🔰' : '', c.hidden ? '🌿' : ''].filter(Boolean).map((b) => `<span>${b}</span>`).join('');
+    const atkCls = atk > d.atk ? 'buff' : atk < d.atk ? 'nerf' : '', hpCls = c.hp < c.maxHp ? 'dmg' : c.maxHp > d.hp ? 'buff' : '';
+    const sh = L.c.light ? '0 0.2cqw 0.4cqw rgba(255,255,255,.35)' : '0 0.3cqw 0.9cqw #000, 0 0 0.4cqw #000';
+    const style = `--fc:${f.color};--cn:${L.c.n};--ct:${L.c.t};--cb:${L.c.b};--cf:${L.c.f};--sh:${sh};${o.vars || ''}`;
+    const fit = (b, txt, max, k) => `font-size:${Math.min(max, (b[2] - b[0]) / 6 * 0.92 / (txt.length * k)).toFixed(2)}cqw`;
+    const nmSize = fit(L.name, d.name, o.big ? 6.3 : 7.4, 0.5);
+    const typeTxt = `${d.token ? 'Jeton' : 'Créature'} — ${d.race}`;
+    const tl = d.text.length + (d.f === 'L' ? 60 : 0), txCls = tl > 200 ? 's3' : tl > 140 ? 's2' : '';
+    const cost = d.token ? '' : d.awaken ? '✨' : (o.cost !== undefined ? o.cost : d.cost);
+    const flav = FLAVOR[c.id] || (d.token ? d.text : '');
+    return `<div class="${cls.join(' ')}" style="${style}" ${c.uid !== undefined ? `data-uid="${c.uid}"` : ''} ${o.attrs || ''}>
+      <div class="la" style="${box(L.art)};background-image:url(assets/cart/${d.art || c.id}.webp)"></div>
+      <div class="lf" style="background-image:url(assets/frames/frame_${d.f}.webp)"></div>
+      <div class="t nm" style="${box(L.name)};${nmSize}">${d.name}</div>
+      <div class="t rar" style="${box(L.rar)};color:${RARC[d.rarity] || '#eee'}">${d.awaken ? 'Éveil' : d.rarity}</div>
+      <div class="t ty" style="${box(L.type)};${fit(L.type, typeTxt, 4.6, 0.46)}">${typeTxt}</div>
+      <div class="t tx ${txCls}" style="${box(L.text)}">${o.big ? abilities(d) : shortText(d)}</div>
+      ${flav && !d.token ? `<div class="t fl" style="${box(L.flav)}">« ${flav} »</div>` : ''}
+      ${cost !== '' ? `<div class="num" style="${ctr(L.cost)}">${cost}</div>` : ''}
+      <div class="num ${atkCls}" style="${ctr(L.atk)}">${atk}</div><div class="num ${hpCls}" style="${ctr(L.hp)}">${c.hp}</div>
+      <div class="badges">${badges}</div></div>`;
+  }
+
+  function zoom(uid) {
+    const s = shown[uid]; if (!s) return;
+    const c = s.c, d = C[c.id], f = F[d.f];
+    const st = [c.frozen ? '❄️ Gelé' : '', c.charm ? '🎶 Envoûté' : '', c.weak ? `🌀 -${c.weak} ATQ` : '', c.ward ? '🔰 Sceau' : '', c.hidden ? '🌿 Camouflé' : ''].filter(Boolean).join(' · ');
+    $('zoom').innerHTML = cardHTML(c, { big: true, owner: s.owner, lane: s.lane }) +
+      `<div class="zinfo"><span style="color:${f.color}">${f.icon} ${f.short}</span> · ${d.awaken ? 'Éveil du Fragment' : d.token ? 'Jeton' : `Coût ${d.cost}`}${d.token ? ` · ${d.text}` : ''}${st ? ` · <span style="color:var(--fil)">${st}</span>` : ''}</div>`;
+    shown[uid] = s;
+  }
+
+  const TITLES = { T: 'Ombre de Noctéris', G: 'Sentinelle de Glacéria', L: 'Héraut de Soléria', F: 'Thane de Khardûm', A: 'Néréis des Abysses', N: 'Gardien de Sylvaris' };
+  const RIFT = { T: 'Faille des Ombres', G: 'Faille du Givre', L: 'Faille de l’Aube', F: 'Faille des Braises', A: 'Faille des Marées', N: 'Faille des Lisières' };
+
+  // Teinte cible des éléments du décor par faction (degrés) et teinte d'origine de chaque élément de la maquette.
+  const UIHUE = { T: 275, G: 205, L: 42, F: 22, A: 192, N: 125 };
+  const BASEHUE = { plateL: 195, plateR: 104, frame: 184, slot: 192 };
+  const rot = (k, base) => `${UIHUE[k] - BASEHUE[base]}deg`;
+  const SX = [371, 516.5, 662, 807.5, 953];
+
+  function plateHTML(pi, targets, isTop) {
+    const p = G.players[pi], f = F[p.deckId];
+    const hit = prevHp['M' + pi] !== undefined && p.hp < prevHp['M' + pi] ? 'hit' : '';
+    const human = mode === 'human' && pi === HUMAN;
+    const sub = G.over ? (human ? 'Vous' : 'Adversaire')
+      : G.active === pi ? (human ? 'Votre tour' : `Adversaire — Tour ${p.turns}`) : (human ? 'En attente' : 'Adversaire');
+    const backs = !human ? `<div class="backs" title="Cartes en main">${p.hand.map(() => '<i></i>').join('')}</div>` : '';
+    const el = $(isTop ? 'plateTop' : 'plateBot');
+    el.style.setProperty('--pc', f.color);
+    el.className = `plate ${isTop ? 'left' : 'right'} ${G.active === pi && !G.over ? 'active' : ''} ${targets.has('M:' + pi) ? 'target' : ''} ${hit}`;
+    el.dataset.t = 'M:' + pi;
+    el.title = `${p.label} — ${f.name}`;
+    el.innerHTML = `<div class="pb"></div><div class="pt" style="filter:hue-rotate(${rot(p.deckId, isTop ? 'plateL' : 'plateR')})"></div>
+      <div class="ico">${f.icon}</div><div class="nm">${TITLES[p.deckId]}</div><div class="sb">${sub}</div>
+      <div class="hp"><i>♥</i>${p.hp} PV</div>${backs}`;
+  }
+
+  function boardCardHTML(c, pi, l, tg) {
+    const d = C[c.id], f = F[d.f];
+    shown[c.uid] = { c, owner: pi, lane: l };
+    const cls = ['bcard'];
+    if (d.token) cls.push('token');
+    if (c.frozen) cls.push('frozen');
+    if (c.summoned && !d.charge) cls.push('summoned');
+    if (!prevUids.has(c.uid)) cls.push('enter');
+    else if (prevHp[c.uid] !== undefined && c.hp < prevHp[c.uid]) cls.push('hit');
+    if (tg) cls.push('target');
+    const atk = E.effAtk(G, pi, l);
+    const atkCls = atk > d.atk ? 'buff' : atk < d.atk ? 'nerf' : '', hpCls = c.hp < c.maxHp ? 'dmg' : c.maxHp > d.hp ? 'buff' : '';
+    const badges = [c.frozen ? '❄️' : '', c.charm ? '🎶' : '', c.weak ? '🌀' : '', c.ward ? '🔰' : '', c.hidden ? '🌿' : '',
+      c.summoned && !d.charge ? '💤' : ''].filter(Boolean).map((b) => `<span>${b}</span>`).join('');
+    const nm = d.name.length > 16 ? `<span style="font-size:${d.name.length > 20 ? 10 : 11}px">${d.name}</span>` : d.name;
+    return `<div class="${cls.join(' ')}" style="--fc:${f.color};--hc:${rot(d.f, 'frame')}" data-uid="${c.uid}" data-t="S:${pi}:${l}">
+      <div class="fr"></div><div class="art" style="background-image:url(${art(c.id)})"></div>
+      <div class="co">${d.token ? '·' : d.awaken ? '✨' : d.cost}</div><div class="nm">${nm}</div>
+      <div class="ft">${d.token ? 'Jeton' : d.awaken ? 'Éveil' : f.short}</div>
+      <div class="badges">${badges}</div>
+      <div class="at ${atkCls}">${atk}</div><div class="hpv ${hpCls}">${c.hp}</div></div>`;
+  }
+
+  // 5 emplacements par rangée dans le décor : les 3 du centre sont les lignes du jeu, les 2 extrêmes sont scellés.
+  function lanesHTML(pi, targets, mine, row) {
+    const f = F[G.players[pi].deckId], y = row === 'opp' ? 138 : 455;
+    return SX.map((x, k) => {
+      const base = `class="lane ${row}` , pos = `left:${x}px;top:${y}px;--hs:${rot(G.players[pi].deckId, 'slot')}`;
+      if (k === 0 || k === 4) return `<div ${base} sealed" style="${pos}"><div class="sl"></div><div class="lbl">⛓<span>Scellé</span></div></div>`;
+      const l = k - 1, c = G.players[pi].board[l], t = `S:${pi}:${l}`, tg = targets.has(t);
+      if (c) return `<div ${base} filled" style="${pos}"><div class="sl" style="opacity:0"></div>${boardCardHTML(c, pi, l, tg)}</div>`;
+      const lbl = row === 'opp' ? `<div class="lbl"><span class="ic">${f.icon}</span><span>Libre</span></div>` : (mine ? '' : '<div class="lbl"><span>Libre</span></div>');
+      return `<div ${base} ${!mine && row === 'me' ? 'empty0' : ''} ${tg ? 'target' : ''}" style="${pos}" data-t="${t}"><div class="sl"></div>${lbl}</div>`;
+    }).join('');
+  }
+
+  function humanActs() { return (mode === 'human' && G.active === HUMAN && !G.over) ? E.legalActions(G, HUMAN, false) : []; }
+  const matchSrc = (a, src) => src.startsWith('h') ? (a.type === 'play' && a.idx === +src.slice(1)) : a.type === src;
+  function candidates() {
+    if (!sel) return [];
+    return humanActs().filter((a) => matchSrc(a, sel.src) && sel.clicks.every((c, i) => a.clicks[i] === c));
+  }
+
+  function logHTML() {
+    let t = 0;
+    const out = [];
+    for (const l of G.log.slice(-400)) {
+      const m = l.match(/^—— Tour (\d+)/);
+      if (m) { t = +m[1]; continue; }
+      out.push(`<div><span class="tt">${t ? "T" + t : "•"}</span>${l}</div>`);
+    }
+    return out.reverse().slice(0, 160).join('');
+  }
+
+  let lastZoomDefault = null;
+  function render() {
+    shown = {};
+    const bottom = mode === 'human' ? HUMAN : 0, top = 1 - bottom;
+    const cands = candidates();
+    const targets = new Set(cands.map((a) => a.clicks[sel.clicks.length]).filter(Boolean));
+    const fT = F[G.players[top].deckId], fB = F[G.players[bottom].deckId];
+    $('stage').style.setProperty('--foe', fT.color); $('stage').style.setProperty('--me', fB.color);
+    plateHTML(top, targets, true);
+    plateHTML(bottom, targets, false);
+    $('lanes').innerHTML = lanesHTML(top, targets, false, 'opp') + lanesHTML(bottom, targets, mode === 'human', 'me');
+    const cnt = (pi) => G.players[pi].board.filter(Boolean).length;
+    $('oppCount').textContent = `${cnt(top)} / 3 créatures`;
+    $('riftLabel').textContent = G.rideau ? 'Le Rideau tombe' : RIFT[G.players[bottom].deckId];
+
+    const acts = humanActs();
+    const me = G.players[bottom];
+    const n = me.hand.length;
+    if (mode === 'human') {
+      $('hand').innerHTML = me.hand.map((c, i) => {
+        const playable = acts.some((a) => a.type === 'play' && a.idx === i);
+        const cost = Math.max(0, C[c.id].cost - me.discount);
+        const off = i - (n - 1) / 2;
+        return cardHTML(c, { cost, attrs: `data-h="${i}"`, vars: `--x:${off * 116}px;--y:${Math.abs(off) * 7}px;--r:${off * 4}deg`,
+          extra: [playable ? 'playable' : '', sel && sel.src === 'h' + i ? 'selected' : ''].filter(Boolean) });
+      }).join('') || '<div class="empty">Main vide</div>';
+    } else $('hand').innerHTML = '';
+
+    // Énergie : cristaux
+    const cur = G.active === bottom ? me.energy : 0, mx = Math.max(me.energyMax || 0, cur);
+    $('gems').innerHTML = Array.from({ length: Math.max(5, mx) }, (_, i) => `<i class="${i < cur ? 'on' : i >= mx ? 'gone' : ''}"></i>`).join('');
+    $('enTxt').textContent = G.active === bottom ? `${cur} / ${mx}` : `– / ${mx}`;
+    $('fils').innerHTML = Array.from({ length: E.MAX_FILS }, (_, i) => `<i class="${i < me.fils ? 'on' : ''}"></i>`).join('') + `<span>${me.fils}/${E.MAX_FILS}</span>`;
+
+    const myTurn = mode === 'human' && G.active === HUMAN && !G.over;
+    $('btnTension').disabled = !acts.some((a) => a.type === 'tension');
+    $('btnFil').disabled = !acts.some((a) => a.type === 'fil');
+    $('btnApo').disabled = !acts.some((a) => a.type === 'apo');
+    $('btnApo').textContent = me.awakened ? '✨ Utilisé' : '✨ Éveil';
+    $('btnApo').title = `Éveil (6 Éclats, une fois par partie) : ${C[fB.awaken].name}`;
+    $('btnEnd').disabled = !myTurn;
+    $('endw').classList.toggle('off', !myTurn);
+    const anyPlay = acts.some((a) => a.type !== 'end');
+    $('endRibbon').textContent = !myTurn ? (G.over ? 'Partie terminée' : 'Tour adverse') : anyPlay ? 'Actions disponibles' : 'Plus d’action possible';
+    $('deckN').textContent = me.deck.length;
+    $('discN').textContent = `Défausse : ${me.discard.length}${me.discount ? ' · prochaine carte −1' : ''}`;
+
+    let pr = '', act = false;
+    if (sel) {
+      const step = sel.clicks.length;
+      const own = [...targets].every((t) => t.startsWith(`S:${HUMAN}:`));
+      pr = (step === 0 && sel.src !== 'fil') ? 'Choisissez un emplacement en surbrillance'
+        : (step === 0 ? 'Choisissez la créature dont vous utilisez le pouvoir' : own ? 'Choisissez une de vos créatures' : 'Choisissez une cible ennemie');
+      pr += ' <button id="btnCancel">Annuler</button>'; act = true;
+    } else if (myTurn) pr = 'Cliquez sur une carte en main puis sur un emplacement libre';
+    else if (!G.over) pr = mode === 'watch' ? 'Les IA s’affrontent…' : 'L’adversaire réfléchit…';
+    $('prompt').innerHTML = pr; $('prompt').classList.toggle('act', act);
+    const cb = $('btnCancel'); if (cb) cb.onclick = () => { sel = null; render(); };
+
+    const w = E.winner(G);
+    $('banner').innerHTML = G.over
+      ? `<div class="over">${w === -1 || w === null ? 'Égalité' : (mode === 'human' ? (w === HUMAN ? '🏆 Victoire !' : '💀 Défaite') : `🏆 ${G.players[w].label} gagne`)}
+         <div><button class="primary" id="btnAgain">Rejouer</button><button id="btnMenu2">Menu</button></div></div>`
+      : '';
+    const again = $('btnAgain'); if (again) again.onclick = () => start(mode);
+    const m2 = $('btnMenu2'); if (m2) m2.onclick = () => show('setup');
+
+    $('log').innerHTML = logHTML();
+    $('log').scrollTop = 0;
+    $('chTurn').textContent = `Tour ${G.players[G.active].turns}`;
+
+    // Carte affichée à gauche par défaut : l'Éveil de votre faction
+    if (!$('zoom').innerHTML || lastZoomDefault !== fB.awaken) {
+      lastZoomDefault = fB.awaken;
+      const fake = { id: fB.awaken, uid: -1, atk: C[fB.awaken].atk, hp: C[fB.awaken].hp, maxHp: C[fB.awaken].hp };
+      $('zoom').innerHTML = cardHTML(fake, { big: true });
+    }
+
+    prevUids = new Set(); prevHp = {};
+    G.players.forEach((p, pi) => { prevHp['M' + pi] = p.hp; p.board.forEach((c) => { if (c) { prevUids.add(c.uid); prevHp[c.uid] = c.hp; } }); });
+  }
+
+  // ---------- Interaction ----------
+  function select(src) { sel = { src, clicks: [] }; advance(); }
+  function advance() {
+    const cs = candidates();
+    if (!cs.length) { sel = null; render(); return; }
+    const done = cs.find((a) => a.clicks.length === sel.clicks.length);
+    if (done && cs.length === 1) { sel = null; E.applyAction(G, HUMAN, done); render(); return; }
+    if (done && cs.every((a) => a.clicks.length === sel.clicks.length)) { sel = null; E.applyAction(G, HUMAN, done); render(); return; }
+    render();
+  }
+  function clickTarget(t) {
+    if (!sel) return;
+    if (candidates().some((a) => a.clicks[sel.clicks.length] === t)) { sel.clicks.push(t); advance(); }
+  }
+
+  $('game').addEventListener('click', (e) => {
+    if (mode !== 'human' || G.active !== HUMAN || G.over) return;
+    const h = e.target.closest('[data-h]');
+    if (h) { const src = 'h' + h.dataset.h; if (sel && sel.src === src) { sel = null; render(); } else select(src); return; }
+    const t = e.target.closest('[data-t]');
+    if (t) clickTarget(t.dataset.t);
+  });
+  $('game').addEventListener('mouseover', (e) => { const c = e.target.closest('[data-uid]'); if (c) zoom(+c.dataset.uid); });
+  $('btnTension').onclick = () => select('tension');
+  $('btnFil').onclick = () => select('fil');
+  $('btnApo').onclick = () => select('apo');
+  $('btnEnd').onclick = endHumanTurn;
+  $('btnMenu').onclick = () => show('setup');
+  document.addEventListener('keydown', (e) => {
+    if ($('game').style.display === 'none') return;
+    if (e.key === 'Escape') { sel = null; render(); }
+    if (e.key === 'Enter' && !$('btnEnd').disabled) endHumanTurn();
+  });
+
+  function endHumanTurn() {
+    sel = null;
+    E.endTurn(G); render();
+    if (!G.over && isAI(G.active)) runAI();
+  }
+
+  // ---------- IA ----------
+  function runAI() {
+    clearTimeout(aiTimer);
+    const step = () => {
+      if (G.over || !isAI(G.active)) { render(); return; }
+      const a = E.aiChooseAction(G, 3);
+      if (a) E.applyAction(G, G.active, a); else E.endTurn(G);
+      render();
+      if (!G.over && isAI(G.active)) aiTimer = setTimeout(step, a ? speed() : speed() * 1.4);
+    };
+    aiTimer = setTimeout(step, speed());
+  }
+
+  // ---------- Simulation de masse ----------
+  function runBatch(pairs, N, done) {
+    const res = pairs.map(() => ({ w: [0, 0], draw: 0, first: 0, turns: [], rideau: 0, eu: [0, 0], ea: [0, 0], apo: [0, 0], ten: [0, 0], hpLeft: 0 }));
+    let pi = 0, i = 0; const total = pairs.length * N; let k = 0;
+    $('simProg').style.display = ''; $('btnSim').disabled = $('btnTour').disabled = true;
+    const chunk = () => {
+      const t0 = performance.now();
+      while (pi < pairs.length && performance.now() - t0 < 40) {
+        const [A, B] = pairs[pi], r = res[pi];
+        const first = i % 2, g = E.simulateGame(A, B, first, 1);
+        if (g.winner === 0 || g.winner === 1) { r.w[g.winner]++; if (g.winner === first) r.first++; r.hpLeft += g.hp[g.winner]; } else r.draw++;
+        r.turns.push(g.turns); if (g.rideau) r.rideau++;
+        for (const q of [0, 1]) { r.eu[q] += g.stats.energyUsed[q]; r.ea[q] += g.stats.energyAvail[q]; r.apo[q] += g.stats.apo[q]; r.ten[q] += g.stats.tension[q]; }
+        k++; if (++i >= N) { i = 0; pi++; }
+      }
+      $('simProg').value = k / total;
+      if (pi < pairs.length) return setTimeout(chunk, 0);
+      $('btnSim').disabled = $('btnTour').disabled = false;
+      done(res);
+    };
+    chunk();
+  }
+  const pct = (x, n) => (100 * x / n).toFixed(0) + ' %';
+
+  $('btnSim').onclick = () => {
+    const A = $('simA').value, B = $('simB').value, N = Math.max(10, +$('simN').value || 300);
+    runBatch([[A, B]], N, ([r]) => {
+      const avg = r.turns.reduce((s, x) => s + x, 0) / N;
+      const hist = {}; r.turns.forEach((t) => hist[t] = (hist[t] || 0) + 1);
+      const maxH = Math.max(...Object.values(hist));
+      const lab = [`${F[A].short} (J1)`, `${F[B].short} (J2)`];
+      $('simOut').innerHTML = `
+        <table>
+          <tr><th></th><th>${lab[0]}</th><th>${lab[1]}</th></tr>
+          <tr><td>Victoires</td><td>${pct(r.w[0], N)}</td><td>${pct(r.w[1], N)}</td></tr>
+          <tr><td>Énergie utilisée</td><td>${(100 * r.eu[0] / r.ea[0]).toFixed(0)} %</td><td>${(100 * r.eu[1] / r.ea[1]).toFixed(0)} %</td></tr>
+          <tr><td>Éveils / partie</td><td>${(r.apo[0] / N).toFixed(2)}</td><td>${(r.apo[1] / N).toFixed(2)}</td></tr>
+          <tr><td>Tensions / partie</td><td>${(r.ten[0] / N).toFixed(2)}</td><td>${(r.ten[1] / N).toFixed(2)}</td></tr>
+        </table>
+        <p>Le premier joueur gagne <b>${pct(r.first, N)}</b> des parties · nuls ${r.draw} · PV restants du vainqueur ${(r.hpLeft / Math.max(1, N - r.draw)).toFixed(1)} en moyenne</p>
+        <p>Durée moyenne <b>${avg.toFixed(1)} tours</b> par joueur (objectif 5 à 7) · <b>${pct(r.rideau, N)}</b> des parties atteignent le Rideau</p>
+        <div style="display:flex;align-items:flex-end;gap:4px;height:90px">${Object.keys(hist).sort((a, b) => a - b).map((t) =>
+          `<div style="text-align:center;font-size:11px"><div style="width:26px;height:${70 * hist[t] / maxH}px;background:${+t >= 10 ? '#ff6b6b' : (+t <= 7 ? '#7dff9c' : '#c9a2ff')};border-radius:3px 3px 0 0"></div>${t}</div>`).join('')}</div>
+        <div class="muted" style="font-size:12px">Nombre de parties selon leur durée en tours (vert : objectif, rouge : Rideau)</div>`;
+    });
+  };
+
+  $('btnTour').onclick = () => {
+    const K = Object.keys(F), pairs = [];
+    K.forEach((a, i) => K.forEach((b, j) => { if (j > i) pairs.push([a, b]); }));
+    const N = Math.max(10, Math.round((+$('simN').value || 300) / 5));
+    runBatch(pairs, N, (res) => {
+      const w = {}, n = {}, m = {};
+      let turns = 0, games = 0, rid = 0;
+      pairs.forEach(([a, b], i) => {
+        const r = res[i];
+        w[a] = (w[a] || 0) + r.w[0]; w[b] = (w[b] || 0) + r.w[1]; n[a] = (n[a] || 0) + N; n[b] = (n[b] || 0) + N;
+        m[a + b] = r.w[0] / N; m[b + a] = r.w[1] / N;
+        turns += r.turns.reduce((s, x) => s + x, 0); games += N; rid += r.rideau;
+      });
+      $('simOut').innerHTML = `<p>${N} parties par duel, ${games} au total · durée moyenne <b>${(turns / games).toFixed(1)} tours</b> · Rideau ${pct(rid, games)}</p>
+        <table><tr><th>Faction</th><th>Victoires</th>${K.map((k) => `<th>${F[k].icon}</th>`).join('')}</tr>
+        ${K.map((a) => `<tr><td style="color:${F[a].color}">${F[a].icon} ${F[a].short}</td><td><b>${pct(w[a], n[a])}</b></td>
+          ${K.map((b) => `<td>${a === b ? '—' : (100 * m[a + b]).toFixed(0)}</td>`).join('')}</tr>`).join('')}</table>
+        <div class="muted" style="font-size:12px">Cases : % de victoires de la faction en ligne contre la faction en colonne.</div>`;
+    });
+  };
+})();
+</script>
+</body>
+</html>
