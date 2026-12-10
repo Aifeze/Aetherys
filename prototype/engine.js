@@ -153,6 +153,13 @@
   const opp = (i) => 1 - i;
   const nm = (c) => CARDS[c.id].name;
   function log(G, msg) { if (!G.silent) G.log.push(msg); }
+  // Journal d'animation : l'interface rejoue chaque étape (instantané de l'état + type d'événement).
+  // Inactif pendant les simulations et les calculs de l'IA (G.silent ou G.fxOn absent).
+  function fx(G, k, o) {
+    if (G.silent || !G.fxOn) return;
+    const snap = cloneG(G); snap.log = G.log.slice(); snap.fx = null;
+    G.fx.push(Object.assign({ k, snap }, o || {}));
+  }
   function who(G, i) { return G.players[i].label; }
 
   function blank(id) {
@@ -301,6 +308,7 @@
       const dead = [];
       G.players.forEach((p, pi) => p.board.forEach((c, l) => { if (c && c.hp <= 0) dead.push({ pi, l, c }); }));
       if (!dead.length) return;
+      fx(G, 'die', { list: dead.map((d) => ({ p: d.pi, l: d.l })) });
       for (const { pi, l, c } of dead) {
         G.players[pi].board[l] = null;
         gainFils(G, pi, 1);
@@ -336,6 +344,7 @@
         if (c.id === 'phenix' && !c.reborn) continue;
         if (!c.token) { const home = c.owner; resetCard(c); G.players[home].discard.push(c); }
       }
+      fx(G, 'step');
     }
   }
 
@@ -373,6 +382,7 @@
     G.players.forEach((x) => { x.mfils = 0; x.board.forEach((c) => { if (c) { c.aegis = false; c.attacked = false; } }); });
     p.board.forEach((c) => { if (c) { c.shield = 0; c.hidden = false; } });
     log(G, `—— Tour ${p.turns} de ${who(G, pi)} ——`);
+    fx(G, 'turn', { p: pi });
 
     if (!(pi === G.first && p.turns === 1)) {
       if (p.hand.length < HAND_REFILL) { while (p.hand.length < HAND_REFILL && draw(G, pi)); }
@@ -398,7 +408,9 @@
     p.energyMax = p.energy;
     log(G, `⚡ ${p.energy} Énergie.`);
 
-    if (p.turns >= T.rideau) { log(G, `🎭 Rideau !`); damageMaster(G, pi, 1); if (G.over) return; }
+    if (p.turns >= T.rideau) { log(G, `🎭 Rideau !`); damageMaster(G, pi, 1); }
+    fx(G, 'step');
+    if (G.over) return;
     G.stats.energyAvail[pi] += p.energy;
   }
 
@@ -430,6 +442,7 @@
       }
       const a = attackValue(G, pi, lane, t, tl);
       c.attacked = true;
+      fx(G, 'atk', { p: pi, l: lane, tp: o, tl: t ? tl : null });
       if (t) {
         const r = c.id === 'cavalier' ? 0 : effAtk(G, o, tl);
         const dealt = damageCreature(G, o, tl, a, true);
@@ -442,12 +455,14 @@
           const others = [0, 1, 2].filter((l) => l !== tl && ob[l] && ob[l].hp > 0);
           if (others.length) { const k = others[rnd(others.length)]; log(G, `🐙 Tentacules : 2 dégâts à ${nm(ob[k])}.`); damageCreature(G, o, k, 2); }
         }
+        fx(G, 'step');
         resolveDeaths(G);
       } else {
         log(G, `⚔️ ${nm(c)} frappe directement le Maître.`);
         G.stats.combatDmg[pi] += a;
         damageMaster(G, o, a);
         if (c.id === 'pantin') forcedDiscard(G, o);
+        fx(G, 'step');
       }
     }
   }
@@ -466,6 +481,7 @@
           else buff(x, 1, 1);
         });
         log(G, `🌳 Cœur de la Forêt : tes autres créatures se renforcent.`);
+        fx(G, 'step', { src: { p: pi, l } });
       }
     });
     p.board.forEach((c) => {
@@ -547,6 +563,11 @@
   }
 
   function applyAction(G, pi, a) {
+    applyAction_(G, pi, a);
+    const src = (a.type === 'play' || a.type === 'apo' || a.type === 'fil') && a.clicks[0] ? parseS(a.clicks[0]) : null;
+    fx(G, 'step', src ? { src: { p: pi, l: src.l } } : { puiser: a.type === 'tension' ? pi : undefined });
+  }
+  function applyAction_(G, pi, a) {
     const p = G.players[pi], o = opp(pi);
     if (a.type === 'play') {
       if (a.tension) { p.fils -= 3; p.tension = true; p.energy += 1; G.stats.tension[pi]++; log(G, `◆ ${who(G, pi)} puise dans son Fragment : +1 Énergie.`); }
@@ -559,6 +580,7 @@
       const { l } = parseS(a.clicks[0]);
       const c = p.board[l], tg = a.clicks[1] ? parseS(a.clicks[1]) : null;
       log(G, `◆ ${nm(c)} libère son pouvoir.`);
+      fx(G, 'power', { p: pi, l });
       switch (c.id) {
         case 'pantin': forcedDiscard(G, o); break;
         case 'faucheuse': { const t = G.players[o].board[tg.l]; log(G, `🌑 La Faucheuse récolte ${nm(t)}.`); t.hp = 0; resolveDeaths(G); break; }
@@ -596,6 +618,7 @@
     c.summoned = true;
     p.board[l] = c;
     if (c.id === 'bigfoot') c.hidden = true;
+    fx(G, 'enter', { p: pi, l, awaken: !!CARDS[c.id].awaken });
     if (has(G, pi, 'druide') && c.id !== 'druide' && !p.grewThisTurn && !CARDS[c.id].awaken) {
       p.grewThisTurn = true; buff(c, 1, 1); log(G, `🌱 Croissance Guidée : ${nm(c)} gagne +1/+1.`);
     }
