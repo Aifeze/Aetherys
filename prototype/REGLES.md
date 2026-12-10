@@ -1,5 +1,7 @@
-# Aethérys — La Guerre des Fragments · Règles v0.6.3
+# Aethérys — La Guerre des Fragments · Règles v0.6.4
 
+> **Nouveautés de la v0.6.4** : la jauge et ses actions prennent des noms tirés du lore. La jauge devient le **Fragment**, qui se ressoude éclat par éclat. « Tension » disparaît : on **Puise** dans son Fragment (+1 Énergie ce tour, au lieu de -1 sur la prochaine carte) ou on active le **pouvoir ◆3** imprimé sur une créature. Les règles de fond ne changent pas (même coût, une fois par tour) et l'équilibrage reste dans la marge des simulations.
+>
 > **Nouveautés de la v0.6.3** : la Lumière devient offensive. Ses soins du Maître sont remplacés par des bénédictions d'attaque (Séraphin, Paladin, Déesse de l'Aube, Phénix, Trinité de l'Aube).
 >
 > **Nouveautés de la v0.6.2** : correction des duels Nature contre Lumière et Ténèbres contre Nature (Gardiens de la Vie, Arbre Ancien, quatre retouches de statistiques).
@@ -25,7 +27,7 @@ Durée visée : 5 à 7 tours par joueur, 5 à 8 minutes. Prototype jouable : [pr
 - Chaque joueur a un **Maître à 12 PV** et **3 emplacements** devant lui : **Gauche, Centre, Droite**.
   - Le Centre est adjacent à Gauche et à Droite. Gauche et Droite ne sont pas adjacents.
   - Un emplacement fait face à l'emplacement du même nom chez l'adversaire.
-- Chaque joueur a une **jauge d'Éclats** (0 à 6), qui commence à 0.
+- Chaque joueur a un **Fragment** (jauge de 0 à 6 éclats), qui commence vide.
 - On mélange les decks, chaque joueur pioche **3 cartes**.
 - On tire au sort le premier joueur. **Le premier joueur ne pioche pas à son premier tour et n'a que 1 Énergie à ce tour-là.**
 
@@ -35,7 +37,7 @@ Toutes les cartes sont des **créatures** : coût, Attaque (ATQ), PV. Une carte 
 
 - une capacité **à l'invocation** : se déclenche quand la créature est posée ;
 - un **passif** : actif tant que la créature est en jeu ;
-- un pouvoir de **Tension** : déclenchable en dépensant 3 Éclats (voir §5) ;
+- un **pouvoir ◆3** : déclenchable en dépensant 3 éclats du Fragment (voir §5) ;
 - un effet **à sa mort** : se déclenche quand la créature est détruite.
 
 Quand une capacité « à l'invocation » demande une cible et qu'il n'y en a aucune, la créature est posée sans effet.
@@ -61,7 +63,7 @@ Quand une capacité « à l'invocation » demande une cible et qu'il n'y en a au
 ### Phase 2 — Action
 Dans l'ordre que tu veux, autant de fois que tes ressources le permettent :
 - jouer une carte en payant son coût en Énergie ;
-- utiliser **Tension** (1 fois par tour, voir §5) ;
+- **Puiser** dans le Fragment ou activer un **pouvoir ◆3** (1 fois par tour en tout, voir §5) ;
 - déclencher ton **Éveil** (1 fois par partie, voir §5).
 
 **Remplacer une créature :** tu peux poser une créature sur un emplacement déjà occupé par une de *tes* créatures. L'ancienne est **détruite** (son effet à sa mort se déclenche et tu gagnes l'Éclat de destruction).
@@ -85,7 +87,9 @@ La **riposte** compte comme des **dégâts de combat** (elle déclenche par exem
 2. Les Gels, Envoûtements et malus d'ATQ arrivés à échéance disparaissent.
 3. Le tour passe à l'adversaire.
 
-## 5. Les Éclats du Fragment (jauge, 0 à 6)
+## 5. Le Fragment (jauge, 0 à 6 éclats)
+
+Chaque faction garde l'un des six Fragments du Cœur de l'Éternité, brisé lors de la Grande Fracture. Pendant la partie, ton Fragment se ressoude : chaque éclat récupéré le rapproche de son réveil.
 
 ### Gagner des Éclats
 | Événement | Gain |
@@ -97,12 +101,12 @@ La **riposte** compte comme des **dégâts de combat** (elle déclenche par exem
 Les Éclats au-delà de 6 sont perdus.
 
 ### Dépenser des Éclats
-- **Tension — 3 Éclats** (pendant ta phase Action, 1 fois par tour). Au choix :
-  - la prochaine carte que tu joues ce tour coûte **1 Énergie de moins** ;
-  - **ou** le pouvoir de **Tension** d'une de tes créatures en jeu (Pantin, Faucheuse, Père Noël, Phénix, Maître des Runes, Roi des Mers, Druide).
+- **◆3 — 3 éclats** (pendant ta phase Action, 1 fois par tour en tout). Au choix :
+  - **Puiser** : tu gagnes **+1 Énergie** pour ce tour (elle peut dépasser le maximum de 5) ;
+  - **ou** le **pouvoir ◆3** d'une de tes créatures en jeu, écrit sur sa carte (Pantin, Faucheuse, Père Noël, Phénix, Maître des Runes, Roi des Mers, Druide).
 - **Éveil du Fragment — 6 Éclats** (une fois par partie) : consomme les 6 Éclats. Ta carte collective entre en jeu **gratuitement** sur l'emplacement de ton choix (en remplaçant la créature qui s'y trouve), puis son effet se déclenche. Elle a le mal d'invocation.
 
-Le dilemme : dépenser à 3 tout de suite, ou garder pour l'Éveil.
+Le dilemme : dépenser 3 éclats tout de suite, ou laisser le Fragment se ressouder jusqu'à l'Éveil.
 
 ## 6. Mots-clés
 
@@ -140,10 +144,10 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **L’Épouvantail** | Commune | 1 | 1/3 | Silhouette Sinistre : une créature qui attaque l’Épouvantail a -1 ATQ pour ce combat. |
 | **Le Fossoyeur** | Rare | 2 | 2/3 | Terre Entrouverte : à l’invocation, ramène ta créature détruite de coût 2 ou moins la plus forte dans un emplacement vide, avec 1 PV. |
 | **La Sorcière** | Épique | 3 | 2/4 | Mauvais Œil : à l’invocation, une créature ennemie a -2 ATQ jusqu’à la fin de son prochain tour. Dernier Maléfice : à sa mort, la créature en face perd 1 ATQ. |
-| **Le Pantin** | Légendaire | 3 | 3/4 | Contrôle : quand il inflige des dégâts de combat, Défausse forcée. Marionnette Infernale : à sa mort, laisse une Marionnette 2/1. Tension : Défausse forcée. |
+| **Le Pantin** | Légendaire | 3 | 3/4 | Contrôle : quand il inflige des dégâts de combat, Défausse forcée. Marionnette Infernale : à sa mort, laisse une Marionnette 2/1. ◆3 : Défausse forcée. |
 | **Le Cavalier Sans Tête** | Épique | 4 | 3/4 | Charge Spectrale : peut attaquer le tour où il est posé. Terreur Nocturne : la créature qu’il attaque ne riposte pas. |
 | **Le Marionnettiste** | Légendaire | 5 | 3/4 | Contrôle Funeste : à l’invocation, une créature ennemie frappe son propre Maître avec son ATQ (3 au plus). Lien avec le Pantin : ton Pantin a +2 ATQ. |
-| **La Faucheuse** | Légendaire | 5 | 4/4 | Moisson : quand une autre créature est détruite, +1/+1 (max +2). Tension : détruit une créature ennemie qui a 2 PV ou moins. |
+| **La Faucheuse** | Légendaire | 5 | 4/4 | Moisson : quand une autre créature est détruite, +1/+1 (max +2). ◆3 : détruit une créature ennemie qui a 2 PV ou moins. |
 
 ## Le Givre — Glacéria
 
@@ -156,7 +160,7 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **Le Bonhomme de Neige** | Commune | 1 | 1/2 | Dernier Flocon : à sa mort, Gèle la créature en face (ou une créature ennemie au hasard). |
 | **Le Loup Blanc** | Rare | 2 | 2/3 | Chasse en Meute : +2 ATQ si une autre de tes créatures a déjà attaqué ce tour. |
 | **Le Viking** | Épique | 3 | 3/5 | Sang du Nord : ne peut pas être Gelé. Bouclier du Col : subit 1 dégât de combat de moins. |
-| **Le Père Noël** | Légendaire | 3 | 1/4 | Soutien Alpin : tes autres créatures ont +1 ATQ. Tension : Souffle Givrant, Gèle une créature ennemie. |
+| **Le Père Noël** | Légendaire | 3 | 1/4 | Soutien Alpin : tes autres créatures ont +1 ATQ. ◆3 : Souffle Givrant, Gèle une créature ennemie. |
 | **Le Dragon de Givre** | Épique | 4 | 3/5 | Tempête des Hautes-Cimes : à l’invocation, Gèle les 2 créatures ennemies les plus fortes. |
 | **Le Yéti** | Légendaire | 5 | 5/5 | Charge : peut attaquer le tour où il est posé. Robustesse : subit 1 dégât de moins. |
 | **La Reine des Glaces** | Légendaire | 5 | 4/6 | Tempête de Givre : à l’invocation, Gèle toutes les créatures ennemies. Couronne Éternelle : tes créatures infligent +2 dégâts aux créatures Gelées. |
@@ -174,7 +178,7 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **Le Séraphin** | Épique | 2 | 2/3 | Encens Sacré : à l’invocation, une autre de tes créatures perd Gel et malus d’ATQ, et gagne +1 ATQ. |
 | **Le Paladin** | Épique | 3 | 3/5 | Égide de Soléria : la première fois à chaque tour qu’une autre de tes créatures subit des dégâts de combat, ils sont réduits de 2. |
 | **La Déesse de l’Aube** | Légendaire | 4 | 3/5 | Lumière Guérisseuse : à l’invocation, tes autres créatures récupèrent 3 PV et gagnent +1 ATQ jusqu’à la fin du tour. |
-| **Le Phénix** | Légendaire | 5 | 4/4 | Renaissance : la première fois qu’il est détruit, il revient au début de ton tour suivant avec 2 PV, sauf s’il était Gelé. Tension : Flammes Purificatrices, 1 dégât à chaque créature ennemie. |
+| **Le Phénix** | Légendaire | 5 | 4/4 | Renaissance : la première fois qu’il est détruit, il revient au début de ton tour suivant avec 2 PV, sauf s’il était Gelé. ◆3 : Flammes Purificatrices, 1 dégât à chaque créature ennemie. |
 | **L’Archange du Soleil** | Légendaire | 5 | 4/5 | Lumière Purificatrice : à l’invocation, 2 dégâts à une créature ennemie (4 si elle est des Ténèbres). Aura Solaire : tes autres créatures ont +1 ATQ. |
 
 ## La Forge — Khardûm
@@ -190,7 +194,7 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **Le Nain** | Épique | 3 | 3/5 | Frappe d’Avant-Garde : +2 ATQ quand il attaque une créature. |
 | **Le Forgeron** | Légendaire | 3 | 3/4 | Acier Trempé : à l’invocation, une autre de tes créatures gagne +1/+2 (+2/+2 si c’est le Golem de Fer). |
 | **Le Golem de Fer** | Épique | 4 | 3/6 | Garde. Gardien de la Forge : tes créatures adjacentes subissent 1 dégât de moins. |
-| **Le Maître des Runes** | Légendaire | 4 | 2/5 | Sceau Protecteur : à l’invocation, 2 autres de tes créatures ignorent les prochains dégâts qu’elles subiraient. Tension : Sceau sur une créature. |
+| **Le Maître des Runes** | Légendaire | 4 | 2/5 | Sceau Protecteur : à l’invocation, 2 autres de tes créatures ignorent les prochains dégâts qu’elles subiraient. ◆3 : Sceau sur une créature. |
 | **Le Roi des Nains** | Légendaire | 5 | 4/6 | Seigneur des Monts : tes autres Nains ont +1 ATQ. Richesse des Profondeurs : au début de ton tour, +1 Énergie. |
 
 ## Les Abysses — Néréthys
@@ -205,7 +209,7 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **La Sirène** | Épique | 2 | 2/3 | Chant des Profondeurs : à l’invocation, une créature ennemie est Envoûtée : elle ne peut pas attaquer à son prochain tour. |
 | **Le Gardien des Abysses** | Rare | 3 | 2/5 | Garde. Rempart de Corail : la première fois à chaque tour qu’une autre de tes créatures subit des dégâts de combat, ils sont réduits de 1. |
 | **Le Pirate Maudit** | Épique | 3 | 3/4 | Butin Englouti : à l’invocation, +1 Énergie ce tour. Dîme des Épaves : l’adversaire a 1 Énergie de moins à son prochain tour. |
-| **Le Roi des Mers** | Légendaire | 4 | 3/5 | Marée Descendante : à l’invocation, les 2 créatures ennemies les plus fortes ont -2 ATQ jusqu’à la fin de leur prochain tour. Pression Royale : tes créatures infligent +1 dégât aux créatures affaiblies. Tension : -2 ATQ à une créature. |
+| **Le Roi des Mers** | Légendaire | 4 | 3/5 | Marée Descendante : à l’invocation, les 2 créatures ennemies les plus fortes ont -2 ATQ jusqu’à la fin de leur prochain tour. Pression Royale : tes créatures infligent +1 dégât aux créatures affaiblies. ◆3 : -2 ATQ à une créature. |
 | **Le Kraken** | Légendaire | 5 | 5/6 | Tentacules Déchaînés : quand il attaque une créature, il inflige aussi 2 dégâts à une autre créature ennemie. Titan des Profondeurs : ne peut pas être Gelé. |
 | **Le Léviathan** | Légendaire | 5 | 5/5 | Onde de Ruine : à l’invocation, 2 dégâts à toutes les autres créatures, des deux camps. |
 
@@ -221,7 +225,7 @@ Les visuels sont dans le dépôt Aethérys (`Cartes/`). Les coûts et statistiqu
 | **La Dryade** | Rare | 2 | 1/2 | Réveil du Sous-Bois : à l’invocation, des Pousses 1/1 poussent dans tes emplacements vides (2 au plus). |
 | **L’Elfe** | Épique | 3 | 3/3 | Flèche des Lisières : à l’invocation, 2 dégâts à une créature ennemie. |
 | **Le Centaure** | Épique | 3 | 3/3 | Charge : peut attaquer le tour où il est posé. Élan du Gué : +1 ATQ lors de sa première attaque. |
-| **Le Druide** | Légendaire | 4 | 3/5 | Croissance Guidée : la première créature que tu poses chaque tour gagne +1/+1. Tension : une créature gagne +1/+1. |
+| **Le Druide** | Légendaire | 4 | 3/5 | Croissance Guidée : la première créature que tu poses chaque tour gagne +1/+1. ◆3 : une créature gagne +1/+1. |
 | **Bigfoot** | Légendaire | 5 | 5/5 | Camouflage : les capacités ennemies ne peuvent pas le cibler avant ton prochain tour. Force Sauvage : +2 ATQ contre une créature blessée. |
 | **L’Arbre Ancien** | Légendaire | 5 | 3/7 | Abri des Racines : la première fois à chaque tour qu’une autre de tes créatures subit des dégâts, ils sont réduits de 2. Sève Millénaire : au début de ton tour, récupère 2 PV. Enraciné : ne peut pas changer de camp. |
 

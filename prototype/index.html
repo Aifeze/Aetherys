@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aethérys — La Guerre des Fragments (prototype v0.6.3)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<title>Aethérys — La Guerre des Fragments (prototype v0.6.4)</title>
 <style>
+  @font-face { font-family: 'Almendra'; font-style: italic; font-weight: 400; font-display: swap; src: url(assets/fonts/Almendra-400i.woff2) format('woff2'); }
+  @font-face { font-family: 'Almendra'; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/Almendra-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Almendra'; font-style: normal; font-weight: 700; font-display: swap; src: url(assets/fonts/Almendra-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 600; font-display: swap; src: url(assets/fonts/Cinzel-600.woff2) format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url(assets/fonts/Cinzel-700.woff2) format('woff2'); }
+  @font-face { font-family: 'Cinzel Decorative'; font-style: normal; font-weight: 700; font-display: swap; src: url(assets/fonts/CinzelDecorative-700.woff2) format('woff2'); }
+  :root { --fT: "Cinzel Decorative", "Cinzel", Georgia, serif; --fH: "Cinzel", Georgia, serif; --fB: "Almendra", Georgia, serif; }
   :root {
     --bg: #07060a; --panel: rgba(16,13,20,.88); --panel2: #1e1a24; --line: rgba(232,199,122,.28); --text: #f1eadb; --muted: #a89f92;
     --fil: #8fd8ff; --hp: #ff6b6b; --en: #ffd25c; --target: #7dff9c; --gold: #e8c77a; --gold2: #b48a3c;
     --me: #e8c77a; --foe: #e8c77a;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; color: var(--text); font: 14px/1.45 Georgia, "Times New Roman", serif; min-height: 100vh;
+  body { margin: 0; color: var(--text); font: 15px/1.45 var(--fB); min-height: 100vh;
     background: radial-gradient(ellipse at 50% -10%, #2a2232 0%, #110e16 45%, var(--bg) 80%) fixed; }
   body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
     background: radial-gradient(circle at 20% 80%, rgba(232,199,122,.05), transparent 40%), radial-gradient(circle at 85% 30%, rgba(143,216,255,.04), transparent 40%); }
@@ -23,7 +28,7 @@
   button:hover:not(:disabled) { border-color: var(--gold); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 10px rgba(232,199,122,.25); }
   button:disabled { opacity: .38; cursor: default; }
   button.primary { background: linear-gradient(180deg, #8a6a2e, #4e3912); border-color: var(--gold); color: #fff4d6; font-weight: 700; text-shadow: 0 1px 2px #000; }
-  h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", serif; }
+  h1, h2, h3, .serif { font-family: var(--fH); }
   h3 { color: var(--gold); letter-spacing: .04em; font-variant: small-caps; font-size: 19px; }
   .muted { color: var(--muted); }
   .ui { font-family: system-ui, "Segoe UI", sans-serif; }
@@ -40,19 +45,53 @@
     box-shadow: inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(232,199,122,.12), 0 6px 20px rgba(0,0,0,.45); }
 
   /* --- accueil --- */
-  .page { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+  body:has(#setup:not([style*="none"]))::before { background: radial-gradient(ellipse at 50% 30%, rgba(7,6,10,.3), rgba(7,6,10,.9) 75%); z-index: 0; }
+  body:has(#setup:not([style*="none"]))::after { content: ""; position: fixed; inset: -30px; z-index: -1; pointer-events: none;
+    background: url(assets/ui/bg.jpg) center / cover; filter: blur(9px) saturate(1.1); }
+  header, .page { position: relative; z-index: 1; }
+  header { border-bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,.75), transparent); }
+  header h1 { font-family: var(--fT); letter-spacing: .12em; font-variant: normal; font-size: 22px; }
+  .page { max-width: 1180px; margin: 10px auto 30px; padding: 0 18px; }
   .box { padding: 18px 20px; margin-bottom: 16px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .factions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .fpick { position: relative; border: 2px solid color-mix(in srgb, var(--fc) 45%, #000); border-radius: 10px; overflow: hidden; cursor: pointer; min-height: 170px;
-    background-size: cover; background-position: center 25%; transition: transform .15s, box-shadow .15s; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
-  .fpick:hover { transform: translateY(-3px); box-shadow: 0 0 18px color-mix(in srgb, var(--fc) 50%, transparent); }
-  .fpick .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 15%, rgba(0,0,0,.88) 72%); }
-  .fpick .in { position: relative; padding: 84px 14px 12px; }
-  .fpick h3 { margin: 0; font-size: 21px; text-shadow: 0 2px 6px #000; }
-  .fpick .tag { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 2px 10px; border-radius: 10px; background: rgba(0,0,0,.7); border: 1px solid var(--fc); }
-  .fpick.me { box-shadow: 0 0 0 3px var(--fc), 0 0 24px var(--fc); border-color: var(--fc); }
-  .fpick.foe { box-shadow: 0 0 0 3px #ff6b6b, 0 0 18px #ff6b6b; border-color: #ff6b6b; }
+  .hero { text-align: center; padding: 18px 0 22px; }
+  .heroTitle { font: 700 clamp(48px, 7vw, 92px)/1 var(--fT); letter-spacing: .06em;
+    background: linear-gradient(180deg, #fff6d8 10%, #f0cf7e 45%, #a87a2c 80%, #6d4b16); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #2a1a06) drop-shadow(0 0 22px rgba(240,200,110,.35)); }
+  .heroSub { font: 700 18px var(--fH); letter-spacing: .35em; color: #e8d5a8; margin-top: 8px; text-shadow: 0 2px 6px #000; }
+  .heroLore { font: italic 17px/1.5 var(--fB); color: #cfc3a8; margin: 14px 0 0; text-shadow: 0 2px 6px #000; }
+  .factions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  @media (max-width: 980px) { .factions { grid-template-columns: repeat(3, 1fr); } }
+  .fpick { position: relative; aspect-ratio: 3 / 4.6; cursor: pointer; overflow: hidden; border-radius: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 70%, #fff), color-mix(in srgb, var(--fc) 50%, #000));
+    transition: transform .2s, filter .2s; filter: saturate(.75) brightness(.85); }
+  .fpick .pic { position: absolute; inset: 3px; clip-path: inherit; background: var(--img) center 22% / cover; transition: transform .4s; }
+  .fpick:hover { transform: translateY(-6px); filter: none; }
+  .fpick:hover .pic { transform: scale(1.06); }
+  .fpick .veil { position: absolute; inset: 3px; clip-path: inherit; background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.6) 58%, rgba(0,0,0,.95) 85%); }
+  .fpick .in { position: absolute; left: 0; right: 0; bottom: 12%; padding: 0 10px; text-align: center; }
+  .fpick .realm { font: 700 11px var(--fH); letter-spacing: .25em; text-transform: uppercase; color: color-mix(in srgb, var(--fc) 60%, #fff); }
+  .fpick h4 { margin: 2px 0 4px; font: 700 23px var(--fT); color: #fff; text-shadow: 0 0 12px var(--fc), 0 2px 4px #000; }
+  .fpick .motto { font: italic 13px/1.3 var(--fB); color: #ddd2bb; min-height: 34px; }
+  .fpick .aw { font: 12px var(--fB); color: #b9ae96; margin-top: 4px; }
+  .fpick .tag { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font: 700 11px var(--fH); letter-spacing: .15em; text-transform: uppercase;
+    padding: 3px 12px; background: var(--fc); color: #120d06; border-radius: 2px; box-shadow: 0 2px 8px #000; }
+  .fpick .foeTag { background: #c94040; color: #fff; }
+  .fpick.me { filter: none; transform: translateY(-8px); background: linear-gradient(180deg, #fff6d8, var(--fc) 40%, #6d4b16); }
+  .fpick.me::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 30px var(--fc); }
+  .fpick.foe { filter: saturate(.9); background: linear-gradient(180deg, #ff9a9a, #8a1f1f); }
+  .pickHint { text-align: center; color: #a89f92; font-size: 13px; margin: 12px 0 0; }
+  .launch { text-align: center; margin: 22px 0 34px; }
+  button.primary.big { font: 700 22px var(--fT); letter-spacing: .06em; padding: 14px 46px; border-radius: 3px;
+    background: linear-gradient(180deg, #b98d3e, #6e4c17 55%, #4a320d); border: 1px solid #f3d58e; color: #fff4d6;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.6), 0 0 0 4px #8a6a2e, 0 8px 26px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.35); }
+  button.primary.big:hover { box-shadow: 0 0 0 3px rgba(0,0,0,.6), 0 0 0 4px #f3d58e, 0 0 28px rgba(243,213,142,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+  .launch .sub { justify-content: center; margin-top: 16px; }
+  h3.sect { text-align: center; font: 700 15px var(--fH); letter-spacing: .4em; text-transform: uppercase; color: #a8915f; margin: 0 0 12px; }
+  h3.sect::before, h3.sect::after { content: "───── ✦ "; color: #6d5a33; letter-spacing: 0; }
+  h3.sect::after { content: " ✦ ─────"; }
+  #setup .box { background: rgba(14,11,16,.82); backdrop-filter: blur(3px); }
   table { border-collapse: collapse; width: 100%; }
   td, th { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; }
   th { color: var(--gold); font-weight: normal; font-variant: small-caps; }
@@ -67,8 +106,8 @@
   .tabs button.on { border-color: var(--gold); background: linear-gradient(180deg, #5a4220, #2c2010); }
 
   /* --- cartes en calques : illustration + cadre de faction + textes et valeurs du jeu --- */
-  .card { position: relative; width: 150px; aspect-ratio: 2 / 3; border-radius: 3cqw; container-type: inline-size; cursor: default; user-select: none;
-    background: #000; transition: transform .15s; box-shadow: 0 4px 12px rgba(0,0,0,.6); flex: none; overflow: hidden; font-family: "Alegreya", Georgia, serif; }
+  .card { position: relative; width: 150px; aspect-ratio: 2 / 3; border-radius: 0; container-type: inline-size; cursor: default; user-select: none;
+    background: #000; transition: transform .15s; box-shadow: 0 4px 12px rgba(0,0,0,.6); flex: none; overflow: hidden; font-family: var(--fB); }
   .card.big { width: 280px; margin: 0 auto; }
   .card .la { position: absolute; background-size: 100% 100%; }
   .card .lf { position: absolute; inset: 0; background-size: 100% 100%; pointer-events: none; }
@@ -81,7 +120,7 @@
   .card .tx b { color: var(--cb); }
   .card .fl { white-space: normal; font-style: italic; font-size: 3.9cqw; line-height: 1.15; color: var(--cf); }
   .card .num { position: absolute; width: 18cqw; height: 18cqw; margin: -9cqw 0 0 -9cqw; display: flex; align-items: center; justify-content: center;
-    font: 700 12.5cqw/1 "Alegreya", Georgia, serif; color: #fff; text-shadow: 0 0 1.2cqw #000, 0 0.5cqw 1cqw #000, 0 0 0.4cqw #000; }
+    font: 700 12.5cqw/1 var(--fB); color: #fff; text-shadow: 0 0 1.2cqw #000, 0 0.5cqw 1cqw #000, 0 0 0.4cqw #000; }
   .card .num.buff { color: #b8ff8a; } .card .num.nerf, .card .num.dmg { color: #ff9a9a; }
   .card:not(.big) .ty, .card:not(.big) .rar, .card:not(.big) .fl { display: none; }
   .card:not(.big) .tx { font-size: 6cqw; text-align: center; align-items: center; color: var(--cb); font-weight: 700; }
@@ -104,10 +143,10 @@
   /* =================== ARÈNE (scène 1344 × 756, décor tiré de la maquette) =================== */
   #game { position: fixed; inset: 0; background: #07090a; overflow: hidden; }
   #stage { position: absolute; left: 50%; top: 50%; width: 1344px; height: 756px; overflow: hidden; color: #f3ead6;
-    font-family: "Alegreya", Georgia, serif; background: url(assets/ui/bg.jpg) 0 0 / 1344px 756px no-repeat; }
+    font-family: var(--fB); background: url(assets/ui/bg.jpg) 0 0 / 1344px 756px no-repeat; }
   #stage * { box-sizing: border-box; }
   #stage .abs { position: absolute; }
-  #stage button { font-family: "Alegreya", Georgia, serif; }
+  #stage button { font-family: var(--fB); }
   .tintL { filter: hue-rotate(var(--hr, 0deg)); }
 
   /* plaques des joueurs */
@@ -141,19 +180,19 @@
   #stage #zoom { position: absolute; left: 35px; top: 112px; width: 280px; height: 420px; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; }
   #stage #zoom .card.big { width: 280px; margin: 0; box-shadow: 0 8px 26px rgba(0,0,0,.85); }
   #stage #zoom .zinfo { display: none; }
-  .chTurn { position: absolute; right: 1032px; top: 553px; font-size: 15px; color: #d8cdb5; font-family: "Source Sans 3", sans-serif; }
+  .chTurn { position: absolute; right: 1032px; top: 553px; font-size: 15px; color: #d8cdb5; font-family: var(--fB); }
   #stage #log { position: absolute; left: 34px; top: 586px; width: 284px; height: 148px; padding: 0 6px 0 4px; overflow-y: auto; background: none; border: 0; box-shadow: none;
-    font: 13.5px/1.3 "Source Sans 3", "Segoe UI", sans-serif; color: #e9e0cc; scrollbar-width: thin; scrollbar-color: #8a6a2e transparent; }
+    font: 13.5px/1.3 var(--fB); color: #e9e0cc; scrollbar-width: thin; scrollbar-color: #8a6a2e transparent; }
   #stage #log div { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(241,212,139,.14); }
   #stage #log .tt { flex: none; width: 22px; color: #d9c08a; font-weight: 600; }
   #stage #log b { color: #fff; }
 
   /* plateau */
-  .count { position: absolute; right: 262px; top: 115px; font: 13px "Source Sans 3", sans-serif; color: #d8cdb5; }
-  #stage #prompt { position: absolute; right: 262px; top: 629px; font: 13px "Source Sans 3", sans-serif; color: #d8cdb5; white-space: nowrap; }
+  .count { position: absolute; right: 262px; top: 115px; font: 13px var(--fB); color: #d8cdb5; }
+  #stage #prompt { position: absolute; right: 262px; top: 629px; font: 13px var(--fB); color: #d8cdb5; white-space: nowrap; }
   #stage #prompt.act { color: #9dffb4; }
   #stage #prompt button { font-size: 12px; padding: 0 8px; margin-left: 6px; }
-  .riftTxt { position: absolute; left: 640px; width: 172px; top: 372px; text-align: center; font: 600 14px "Source Sans 3", sans-serif; letter-spacing: .06em;
+  .riftTxt { position: absolute; left: 640px; width: 172px; top: 372px; text-align: center; font: 600 14px var(--fB); letter-spacing: .06em;
     text-transform: uppercase; color: #f1e6c8; text-shadow: 0 1px 2px #000; white-space: nowrap; }
   .lane { position: absolute; width: 127px; height: 169px; }
   .lane .sl { position: absolute; inset: 0; background: 0 0 / 127px 169px no-repeat; }
@@ -207,63 +246,96 @@
   .gems i { width: 30px; height: 33px; background: url(assets/ui/gem_off.png) 0 0 / 30px 33px; }
   .gems i.on { background-image: url(assets/ui/gem_on.png); }
   .gems i.gone { opacity: .25; }
-  .filsRow { position: absolute; left: 1142px; top: 199px; width: 168px; display: flex; align-items: center; gap: 10px; }
-  .filsRow i { width: 15px; height: 15px; transform: rotate(45deg); border: 1px solid color-mix(in srgb, var(--me) 70%, #c9a55a); background: rgba(0,0,0,.45); }
-  .filsRow i.on { background: linear-gradient(135deg, #fff, var(--me)); box-shadow: 0 0 8px var(--me); }
-  .filsRow span { margin-left: auto; font: 12px "Source Sans 3", sans-serif; color: #d8cdb5; }
-  .acts { position: absolute; left: 1114px; top: 246px; width: 216px; display: flex; gap: 4px; }
-  .acts button { flex: 1; font-size: 12px !important; padding: 3px 2px !important; border-radius: 4px !important; border: 1px solid #a07c3a !important; color: #f1e6c8 !important;
+  .frag { position: absolute; left: 1137px; top: 188px; width: 176px; height: 46px; display: flex; align-items: center; gap: 9px; cursor: help; }
+  .frag svg { width: 44px; height: 44px; flex: none; overflow: visible; }
+  .frag svg path { stroke: #c9a55a; stroke-width: 1.2; fill: rgba(0,0,0,.5); transition: fill .3s; }
+  .frag svg path.on { fill: var(--me); filter: drop-shadow(0 0 3px var(--me)); }
+  .frag.full svg { animation: fragGlow 1.2s ease-in-out infinite; }
+  @keyframes fragGlow { 50% { filter: drop-shadow(0 0 10px var(--me)) brightness(1.3); } }
+  .frag .fl1 { font-size: 15px; color: #f3ead6; line-height: 1.05; text-shadow: 0 1px 2px #000; }
+  .frag .fl2 { font: 12px var(--fB); color: #d8cdb5; }
+  .gainFx { position: absolute; z-index: 30; pointer-events: none; font: 700 18px var(--fH); color: #fff; text-shadow: 0 0 8px var(--me), 0 1px 2px #000;
+    animation: gainUp 1.1s ease-out forwards; }
+  @keyframes gainUp { from { transform: translateY(14px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+  .acts { position: absolute; left: 1114px; top: 246px; width: 216px; display: flex; gap: 5px; }
+  .acts button { flex: 1; font-size: 13px !important; padding: 3px 2px !important; border-radius: 4px !important; border: 1px solid #a07c3a !important; color: #f1e6c8 !important;
     background: linear-gradient(180deg, rgba(44,58,47,.95), rgba(18,26,20,.95)) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .acts button:hover:not(:disabled) { border-color: #f1d48b !important; box-shadow: 0 0 8px rgba(241,212,139,.5); }
   .acts button:disabled { opacity: .4; }
+  .bcard .pw { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); padding: 0 6px; border-radius: 8px; font: 700 12px var(--fH);
+    color: #f1e6c8; background: rgba(10,12,14,.82); border: 1px solid #8a6a2e; white-space: nowrap; pointer-events: none; }
+  .bcard.canPower { cursor: pointer; }
+  .bcard.canPower .pw { color: #fff; border-color: var(--me); box-shadow: 0 0 8px var(--me); animation: pulse 1.2s infinite; }
+  .bcard.canPower .fr { filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 0 6px var(--me)) drop-shadow(0 0 2px var(--me)); }
   .endw { position: absolute; left: 1108px; top: 272px; width: 230px; height: 222px; }
   .endw .eb { position: absolute; inset: 0; background: url(assets/ui/endbtn.png) 0 0 / 230px 222px; pointer-events: none; }
   .endbtn { position: absolute !important; left: 56px; top: 56px; width: 117px; height: 117px; border-radius: 50% !important; border: 0 !important; padding: 0 !important;
     background: transparent !important; box-shadow: none !important; color: #fbf1d6 !important; font-size: 24px !important; line-height: 1.05;
     text-shadow: 0 2px 3px #3a2205, 0 0 6px #5a3a0c; cursor: pointer; }
   .endbtn:hover:not(:disabled) { background: radial-gradient(circle, rgba(255,240,190,.28), transparent 70%) !important; }
-  .endw.off .eb { filter: grayscale(.85) brightness(.6); }
+  .endw .eb::before, .endw .eb::after { content: ""; position: absolute; left: 41px; top: 41px; width: 148px; height: 148px; border-radius: 50%; opacity: 0; transition: opacity .3s; }
+  .endw .eb::before { background: radial-gradient(circle, #808080 70%, transparent 71%); mix-blend-mode: saturation; }
+  .endw .eb::after { background: radial-gradient(circle, rgba(0,0,0,.38) 66%, rgba(0,0,0,.2) 69%, transparent 71%); }
+  .endw.off .eb::before, .endw.off .eb::after { opacity: 1; }
   .endw.off .endbtn { color: #bdb4a0 !important; cursor: default; }
-  .endRib { position: absolute; left: 50px; width: 130px; top: 190px; text-align: center; white-space: nowrap; font: 13px "Source Sans 3", sans-serif; color: #3b2a12; transform: rotate(-3deg); }
+  .endRib { position: absolute; left: 50px; width: 130px; top: 190px; text-align: center; white-space: nowrap; font: 13px var(--fB); color: #3b2a12; transform: rotate(-3deg); }
   .deckN { position: absolute; left: 1206px; width: 44px; top: 624px; text-align: center; font-size: 30px; color: #f3e6c4; text-shadow: 0 2px 3px #000; }
-  .discN { position: absolute; left: 1150px; width: 156px; top: 735px; text-align: center; font: 12px "Source Sans 3", sans-serif; color: #d8cdb5; text-shadow: 0 1px 2px #000; }
+  .discN { position: absolute; left: 1150px; width: 156px; top: 735px; text-align: center; font: 12px var(--fB); color: #d8cdb5; text-shadow: 0 1px 2px #000; }
 
   /* main en éventail */
   #stage .hand { position: absolute; left: 725px; top: 658px; width: 0; height: 0; padding: 0; margin: 0; min-height: 0; display: block; }
-  #stage .hand .card { position: absolute; left: -64px; top: 0; width: 128px; margin: 0; transform-origin: 50% 130%; z-index: 1;
-    transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)); transition: transform .18s; box-shadow: 0 6px 16px rgba(0,0,0,.8); }
+  /* chaque carte vit dans un emplacement fixe (.hs) : la zone de survol ne bouge pas quand la carte se soulève → plus de clignotement */
+  #stage .hand .hs { position: absolute; left: -64px; top: 0; width: 128px; height: 192px; z-index: 1;
+    transform: translateX(var(--x)) translateY(var(--y)) rotate(var(--r)); transform-origin: 50% 130%; }
+  #stage .hand .hs:hover { z-index: 5; } #stage .hand .hs.sel { z-index: 4; }
+  #stage .hand .card { position: absolute; left: 0; top: 0; width: 128px; margin: 0; transform-origin: 50% 100%;
+    transition: transform .18s ease-out; box-shadow: 0 6px 16px rgba(0,0,0,.8); will-change: transform; }
   #stage .hand .card.playable { box-shadow: 0 0 0 2px #7dff9c, 0 0 14px rgba(125,255,156,.6); }
-  #stage .hand .card:hover { transform: translateX(var(--x)) translateY(-150px) rotate(0) scale(1.35); z-index: 5; }
-  #stage .hand .card.selected { transform: translateX(var(--x)) translateY(-34px) rotate(0); z-index: 4; box-shadow: 0 0 0 3px #f1d48b, 0 0 22px rgba(241,212,139,.8); }
-  #stage .hand .card.selected:hover { transform: translateX(var(--x)) translateY(-34px) rotate(0); }
+  #stage .hand .hs:hover .card { transform: rotate(calc(-1 * var(--r))) translateY(-106px) scale(1.45); }
+  #stage .hand .card.selected { transform: rotate(calc(-1 * var(--r))) translateY(-34px); box-shadow: 0 0 0 3px #f1d48b, 0 0 22px rgba(241,212,139,.8); }
+  #stage .hand .hs:hover .card.selected { transform: rotate(calc(-1 * var(--r))) translateY(-34px); }
   #stage .hand .empty { position: absolute; left: -100px; width: 200px; top: 50px; text-align: center; color: #c8bea8; font-style: italic; }
 
   #stage #banner .over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; padding: 26px 60px; text-align: center; font-size: 36px;
     color: #f3e2b5; border: 2px solid #c9a55a; border-radius: 10px; background: rgba(12,14,12,.94); box-shadow: 0 0 0 4px rgba(0,0,0,.5), 0 0 80px rgba(0,0,0,.95); }
   #stage #banner .over button { font-size: 18px; margin: 14px 6px 0; }
+
+  /* polices : Cinzel Decorative (titres), Cinzel (noms, chiffres, boutons), Almendra (texte) */
+  #stage button, .acts button, .menuBtn { font-family: var(--fH) !important; font-weight: 700; }
+  .titleTxt { font-family: var(--fT) !important; font-weight: 700; }
+  .endbtn { font-family: var(--fT) !important; font-weight: 700; font-size: 21px !important; }
+  .plate .nm, .plate .hp, .enLbl, .enVal, .frag .fl1, .deckN, .riftTxt, .count, .linehead, .chTurn { font-family: var(--fH) !important; font-weight: 700; }
+  .bcard .nm, .bcard .ft, .bcard .co, .bcard .at, .bcard .hpv { font-family: var(--fH) !important; font-weight: 700; }
+  .card .nm, .card .ty, .card .rar, .card .num { font-family: var(--fH) !important; }
+  .card .num { font-weight: 700; }
+  #stage #log .tt { font-family: var(--fH); }
 </style>
 </head>
 <body>
 <header>
   <span class="orn">✦</span><h1>Aethérys</h1><span class="orn">✦</span>
-  <span class="muted serif">La Guerre des Fragments · prototype v0.6.3</span>
+  <span class="muted serif">La Guerre des Fragments · prototype v0.6.4</span>
   <span class="spacer"></span>
   <button id="btnCollection">Collection</button>
   <button id="btnHome">Accueil</button>
 </header>
 
 <div id="setup" class="page">
-  <div class="box">
-    <h3 style="margin-top:0">Choisis ta faction</h3>
-    <p class="muted" style="margin-top:-6px">Clic : ta faction · Maj + clic (ou clic droit) : la faction adverse. Sans adversaire choisi, il est tiré au hasard.</p>
-    <div class="factions" id="factionPicks"></div>
-    <div class="row" style="margin-top:14px">
-      <button class="primary" id="btnPlay">▶ Jouer contre l'IA</button>
-      <button id="btnWatch">👁 Regarder une partie IA contre IA</button>
+  <section class="hero">
+    <div class="heroTitle">Aethérys</div>
+    <div class="heroSub">✦ La Guerre des Fragments ✦</div>
+    <p class="heroLore">Le Fragment s'est brisé. Six royaumes se disputent ses éclats.<br>Choisis ta bannière.</p>
+  </section>
+  <div class="factions" id="factionPicks"></div>
+  <p class="pickHint">Clic : ta faction · Maj + clic (ou clic droit) : l'adversaire, sinon tiré au hasard</p>
+  <div class="launch">
+    <button class="primary big" id="btnPlay">Entrer dans l'arène</button>
+    <div class="row sub">
+      <button id="btnWatch">👁 Regarder IA contre IA</button>
       <label class="muted">Vitesse IA <select id="speed"><option value="1100">lente</option><option value="650" selected>normale</option><option value="250">rapide</option></select></label>
     </div>
   </div>
-
+  <h3 class="sect">Atelier</h3>
   <div class="box">
     <h3 style="margin-top:0">Simulation de masse (équilibrage)</h3>
     <div class="row">
@@ -284,7 +356,7 @@
         <li><b>Deck :</b> les 7 personnages de ta faction. La carte collective n'est pas dans le deck : c'est ton <b>Éveil du Fragment</b>.</li>
         <li><b>Énergie :</b> 2 au 1er tour (1 pour le premier joueur), +1 par tour, maximum 5. <b>Pioche :</b> on complète sa main à 3 cartes (ou +1 si on en a 3, rien à 4). Le premier joueur ne pioche pas à son 1er tour.</li>
         <li><b>Combat :</b> en fin de tour, tes créatures attaquent de Gauche à Droite celle d'en face, qui riposte. Si l'emplacement d'en face est vide, elles frappent le Maître. <b>Percée :</b> les dégâts en trop qui tuent la créature d'en face passent au Maître. Une créature ne frappe pas le tour où elle est posée (sauf Charge). Poser une créature sur un emplacement occupé remplace (détruit) l'ancienne.</li>
-        <li><b>Éclats du Fragment :</b> +1 par créature posée, +1 quand une de tes créatures meurt, +1 quand ton Maître est touché (max +2 par tour). <b>Tension (3 Éclats)</b>, une fois par tour : -1 Énergie sur la prochaine carte, ou le pouvoir de Tension d'une de tes créatures. <b>Éveil (6 Éclats)</b>, une fois par partie : ta carte collective entre en jeu gratuitement et déclenche son effet.</li>
+        <li><b>Fragment :</b> +1 éclat par créature posée, +1 quand une de tes créatures meurt, +1 quand ton Maître est touché (max +2 par tour). Ton <b>Fragment</b> se ressoude éclat par éclat. <b>◆3</b>, une fois par tour : <b>Puiser</b> (+1 Énergie ce tour) ou le <b>pouvoir ◆3</b> d'une de tes créatures (clique-la sur le plateau). <b>Éveil du Fragment (6 éclats)</b>, une fois par partie : ta carte collective entre en jeu gratuitement et déclenche son effet.</li>
         <li><b>Gel :</b> ne peut pas attaquer (la riposte reste possible) jusqu'à la fin du prochain tour de son propriétaire. <b>Envoûtement</b> (Sirène) : pareil, sans être un Gel. <b>Garde :</b> intercepte les attaques des emplacements adjacents qui toucheraient le Maître. <b>Défausse forcée :</b> l'adversaire défausse une carte au hasard.</li>
         <li><b>Rideau :</b> à partir du 10e tour d'un joueur, son Maître perd 1 PV au début de chaque tour.</li>
       </ul>
@@ -319,8 +391,8 @@
 
   <div class="enLbl">Énergie</div><div class="enVal" id="enTxt"></div>
   <div class="gems" id="gems"></div>
-  <div class="filsRow" id="fils" title="Éclats du Fragment"></div>
-  <div class="acts"><button id="btnTension" title="Tension (3 Éclats) : −1 Énergie">⚡ Tension</button><button id="btnFil" title="Tension (3 Éclats) : pouvoir d’une créature">✦ Pouvoir</button><button id="btnApo">✨ Éveil</button></div>
+  <div class="frag" id="frag"></div>
+  <div class="acts"><button id="btnTension">◆ Puiser</button><button id="btnApo">✨ Éveil</button></div>
   <div class="endw" id="endw"><div class="eb"></div><button id="btnEnd" class="endbtn">Fin de<br>tour</button><div class="endRib" id="endRibbon"></div></div>
   <div class="deckN" id="deckN"></div><div class="discN" id="discN"></div>
 
@@ -354,13 +426,14 @@
   // ---------- Accueil ----------
   function renderPicks() {
     $('factionPicks').innerHTML = Object.entries(F).map(([k, f]) => `
-      <div class="fpick ${k === myF ? 'me' : ''} ${k === foeF ? 'foe' : ''}" data-f="${k}" style="--fc:${f.color};background-image:url(${art(leader[k])})">
-        <div class="veil"></div>
-        ${k === myF ? '<span class="tag">Toi</span>' : k === foeF ? '<span class="tag">Adversaire</span>' : ''}
+      <div class="fpick ${k === myF ? 'me' : ''} ${k === foeF ? 'foe' : ''}" data-f="${k}" style="--fc:${f.color};--img:url(assets/cart/${leader[k]}.webp)">
+        <div class="pic"></div><div class="veil"></div>
+        ${k === myF ? '<span class="tag">Toi</span>' : k === foeF ? '<span class="tag foeTag">Adversaire</span>' : ''}
         <div class="in">
-          <h3 style="color:${f.color}">${f.icon} ${f.name}</h3>
-          <div class="muted serif" style="font-style:italic">${f.realm} — « ${f.motto} »</div>
-          <div style="font-size:12px;margin-top:4px">Éveil : <b>${C[f.awaken].name}</b></div>
+          <div class="realm">${f.realm}</div>
+          <h4>${f.short}</h4>
+          <div class="motto">« ${f.motto} »</div>
+          <div class="aw">Éveil : ${C[f.awaken].name}</div>
         </div>
       </div>`).join('');
     document.querySelectorAll('.fpick').forEach((el) => {
@@ -395,7 +468,7 @@
 
   // ---------- Partie ----------
   function start(m) {
-    mode = m; sel = null; lastZoomDefault = null; $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {};
+    mode = m; sel = null; lastZoomDefault = null; prevFils = null; $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {};
     const others = Object.keys(F).filter((k) => k !== myF);
     const other = foeF || others[Math.floor(Math.random() * others.length)];
     const labels = m === 'human' ? ['Toi', 'IA'] : ['IA bas', 'IA haut'];
@@ -410,17 +483,17 @@
 
   // Gabarit de chaque cadre de faction (coordonnées sur une carte de 600 × 900).
   const LAY = {
-    F: { art: [25, 71, 575, 503], cost: [62, 62], atk: [62, 808], hp: [532, 808], name: [125, 20, 430, 62], rar: [440, 22, 585, 65], type: [45, 505, 495, 545], text: [52, 560, 548, 712], flav: [112, 722, 488, 770],
+    F: { art: [25, 71, 575, 503], cost: [64, 64], atk: [62, 808], hp: [534, 808], name: [125, 20, 430, 62], rar: [440, 22, 585, 65], type: [45, 505, 495, 545], text: [52, 560, 548, 712], flav: [112, 722, 488, 770],
       c: { n: '#fff6e6', t: '#f3e6d4', b: '#f0b060', f: '#e8b860' } },
-    L: { art: [11, 90, 590, 502], cost: [72, 62], atk: [65, 820], hp: [535, 820], name: [152, 38, 440, 88], rar: [450, 45, 583, 90], type: [55, 503, 495, 547], text: [48, 562, 552, 660], flav: [55, 672, 545, 745],
+    L: { art: [11, 90, 590, 502], cost: [68, 58], atk: [62, 818], hp: [532, 824], name: [152, 38, 440, 88], rar: [450, 45, 583, 90], type: [55, 503, 495, 547], text: [48, 562, 552, 660], flav: [55, 672, 545, 745],
       c: { n: '#3b2a12', t: '#3b2a12', b: '#8a4a12', f: '#8a5a2a', light: 1 } },
-    N: { art: [40, 97, 596, 477], cost: [68, 75], atk: [68, 822], hp: [532, 822], name: [122, 42, 438, 93], rar: [472, 34, 588, 84], type: [52, 480, 490, 525], text: [48, 548, 552, 702], flav: [52, 716, 548, 772],
+    N: { art: [40, 97, 596, 477], cost: [67, 72], atk: [72, 826], hp: [526, 830], name: [122, 42, 438, 93], rar: [472, 34, 588, 84], type: [52, 480, 490, 525], text: [48, 548, 552, 702], flav: [52, 716, 548, 772],
       c: { n: '#2c2616', t: '#eef4e2', b: '#c8e89a', f: '#b8dca0', light: 1 } },
-    G: { art: [19, 96, 582, 505], cost: [72, 72], atk: [78, 795], hp: [522, 795], name: [130, 40, 440, 95], rar: [442, 47, 583, 100], type: [38, 510, 495, 550], text: [40, 565, 560, 712], flav: [128, 726, 472, 778],
+    G: { art: [19, 96, 582, 505], cost: [68, 66], atk: [76, 792], hp: [522, 790], name: [130, 40, 440, 95], rar: [442, 47, 583, 100], type: [38, 510, 495, 550], text: [40, 565, 560, 712], flav: [128, 726, 472, 778],
       c: { n: '#f4fbff', t: '#e6f2fb', b: '#a8dcff', f: '#a8d4f4' } },
-    A: { art: [20, 92, 578, 504], cost: [72, 65], atk: [78, 795], hp: [522, 795], name: [130, 42, 440, 95], rar: [447, 47, 583, 97], type: [100, 505, 490, 545], text: [48, 562, 552, 712], flav: [128, 726, 472, 776],
+    A: { art: [20, 92, 578, 504], cost: [76, 66], atk: [80, 790], hp: [524, 786], name: [130, 42, 440, 95], rar: [447, 47, 583, 97], type: [100, 505, 490, 545], text: [48, 562, 552, 712], flav: [128, 726, 472, 776],
       c: { n: '#f2fbf8', t: '#e4f4f0', b: '#75e4d1', f: '#9fe8d8' } },
-    T: { art: [22, 69, 579, 501], cost: [68, 68], atk: [68, 808], hp: [532, 808], name: [125, 22, 445, 65], rar: [455, 22, 585, 70], type: [45, 505, 500, 545], text: [48, 562, 552, 712], flav: [112, 724, 488, 772],
+    T: { art: [22, 69, 579, 501], cost: [64, 60], atk: [66, 802], hp: [532, 802], name: [125, 22, 445, 65], rar: [455, 22, 585, 70], type: [45, 505, 500, 545], text: [48, 562, 552, 712], flav: [112, 724, 488, 772],
       c: { n: '#f8f2ff', t: '#ece2f4', b: '#c9a2ff', f: '#c9a2ff' } },
   };
   const RARC = { Commune: '#e8e0d0', Rare: '#7cc4ff', 'Épique': '#d49cff', 'Légendaire': '#ffd36b', Jeton: '#c8c0b0' };
@@ -453,7 +526,7 @@
     return names.map((n) => n.replace(/\.$/, '')).join(' · ');
   }
   function abilities(d) {
-    return d.text.split(/(?<=\.)\s+(?=[A-ZÉÈÀÂÎÔÛŒ][^:.]{1,40} : )/)
+    return d.text.split(/(?<=\.)\s+(?=(?:[A-ZÉÈÀÂÎÔÛŒ][^:.]{1,40}|◆3) : )/)
       .map((p) => `<div>${p.replace(/^([^:.]{1,40}) : /, '<b>$1 :</b> ')}</div>`).join('');
   }
 
@@ -525,7 +598,7 @@
       <div class="hp"><i>♥</i>${p.hp} PV</div>${backs}`;
   }
 
-  function boardCardHTML(c, pi, l, tg) {
+  function boardCardHTML(c, pi, l, tg, canPow) {
     const d = C[c.id], f = F[d.f];
     shown[c.uid] = { c, owner: pi, lane: l };
     const cls = ['bcard'];
@@ -535,6 +608,7 @@
     if (!prevUids.has(c.uid)) cls.push('enter');
     else if (prevHp[c.uid] !== undefined && c.hp < prevHp[c.uid]) cls.push('hit');
     if (tg) cls.push('target');
+    if (canPow) cls.push('canPower');
     const atk = E.effAtk(G, pi, l);
     const atkCls = atk > d.atk ? 'buff' : atk < d.atk ? 'nerf' : '', hpCls = c.hp < c.maxHp ? 'dmg' : c.maxHp > d.hp ? 'buff' : '';
     const badges = [c.frozen ? '❄️' : '', c.charm ? '🎶' : '', c.weak ? '🌀' : '', c.ward ? '🔰' : '', c.hidden ? '🌿' : '',
@@ -544,7 +618,7 @@
       <div class="fr"></div><div class="art" style="background-image:url(${art(c.id)})"></div>
       <div class="co">${d.token ? '·' : d.awaken ? '✨' : d.cost}</div><div class="nm">${nm}</div>
       <div class="ft">${d.token ? 'Jeton' : d.awaken ? 'Éveil' : f.short}</div>
-      <div class="badges">${badges}</div>
+      <div class="badges">${badges}</div>${d.fil ? `<div class="pw" title="Pouvoir : dépense 3 éclats du Fragment">◆3</div>` : ''}
       <div class="at ${atkCls}">${atk}</div><div class="hpv ${hpCls}">${c.hp}</div></div>`;
   }
 
@@ -555,7 +629,8 @@
       const base = `class="lane ${row}` , pos = `left:${x}px;top:${y}px;--hs:${rot(G.players[pi].deckId, 'slot')}`;
       if (k === 0 || k === 4) return `<div ${base} sealed" style="${pos}"><div class="sl"></div><div class="lbl">⛓<span>Scellé</span></div></div>`;
       const l = k - 1, c = G.players[pi].board[l], t = `S:${pi}:${l}`, tg = targets.has(t);
-      if (c) return `<div ${base} filled" style="${pos}"><div class="sl" style="opacity:0"></div>${boardCardHTML(c, pi, l, tg)}</div>`;
+      const canPow = !sel && mine && powerReady.has(t);
+      if (c) return `<div ${base} filled" style="${pos}"><div class="sl" style="opacity:0"></div>${boardCardHTML(c, pi, l, tg, canPow)}</div>`;
       const lbl = row === 'opp' ? `<div class="lbl"><span class="ic">${f.icon}</span><span>Libre</span></div>` : (mine ? '' : '<div class="lbl"><span>Libre</span></div>');
       return `<div ${base} ${!mine && row === 'me' ? 'empty0' : ''} ${tg ? 'target' : ''}" style="${pos}" data-t="${t}"><div class="sl"></div>${lbl}</div>`;
     }).join('');
@@ -579,11 +654,33 @@
     return out.reverse().slice(0, 160).join('');
   }
 
-  let lastZoomDefault = null;
+  // Le Fragment : un cristal en 6 éclats qui se ressoude au fil de la partie.
+  let prevFils = null;
+  const SHARDS = Array.from({ length: 6 }, (_, i) => {
+    const a = (i - 1.5) * Math.PI / 3, b = a + Math.PI / 3, R = 21, c = 22;
+    const P = (t) => `${(c + R * Math.cos(t)).toFixed(1)},${(c + R * Math.sin(t)).toFixed(1)}`;
+    return `M${c},${c} L${P(a)} L${P(b)} Z`;
+  });
+  function renderFragment(me, fB, acts) {
+    const n = me.fils, el = $('frag');
+    el.classList.toggle('full', n >= E.MAX_FILS && !me.awakened);
+    el.title = 'Fragment du Cœur : +1 éclat par créature posée, par créature perdue et quand ton Maître est touché (2 au plus par tour).\n◆3 : Puiser (+1 Énergie) ou pouvoir ◆3 d’une créature, une fois par tour.\n6 éclats : Éveil du Fragment.';
+    const msg = n >= E.MAX_FILS ? (me.awakened ? 'Fragment entier' : 'Prêt à s’éveiller !') : n >= 3 ? (me.tension ? '◆3 déjà utilisé ce tour' : '◆3 disponible') : `${3 - n} avant ◆3`;
+    el.innerHTML = `<svg viewBox="0 0 44 44">${SHARDS.map((d, i) => `<path d="${d}" class="${i < n ? 'on' : ''}"/>`).join('')}</svg>
+      <div><div class="fl1">Fragment ${n}/${E.MAX_FILS}</div><div class="fl2">${msg}</div></div>`;
+    if (prevFils !== null && n > prevFils) {
+      const fx = document.createElement('div'); fx.className = 'gainFx'; fx.textContent = `+${n - prevFils} ◆`;
+      fx.style.left = '1150px'; fx.style.top = '176px'; $('stage').appendChild(fx); setTimeout(() => fx.remove(), 1200);
+    }
+    prevFils = n;
+  }
+
+  let lastZoomDefault = null, powerReady = new Set();
   function render() {
     shown = {};
     const bottom = mode === 'human' ? HUMAN : 0, top = 1 - bottom;
     const cands = candidates();
+    powerReady = new Set(humanActs().filter((a) => a.type === 'fil').map((a) => a.clicks[0]));
     const targets = new Set(cands.map((a) => a.clicks[sel.clicks.length]).filter(Boolean));
     const fT = F[G.players[top].deckId], fB = F[G.players[bottom].deckId];
     $('stage').style.setProperty('--foe', fT.color); $('stage').style.setProperty('--me', fB.color);
@@ -602,23 +699,24 @@
         const playable = acts.some((a) => a.type === 'play' && a.idx === i);
         const cost = Math.max(0, C[c.id].cost - me.discount);
         const off = i - (n - 1) / 2;
-        return cardHTML(c, { cost, attrs: `data-h="${i}"`, vars: `--x:${off * 116}px;--y:${Math.abs(off) * 7}px;--r:${off * 4}deg`,
-          extra: [playable ? 'playable' : '', sel && sel.src === 'h' + i ? 'selected' : ''].filter(Boolean) });
+        const isSel = sel && sel.src === 'h' + i;
+        return `<div class="hs${isSel ? ' sel' : ''}" style="--x:${off * 116}px;--y:${Math.abs(off) * 7}px;--r:${off * 4}deg">` +
+          cardHTML(c, { cost, attrs: `data-h="${i}"`, extra: [playable ? 'playable' : '', isSel ? 'selected' : ''].filter(Boolean) }) + '</div>';
       }).join('') || '<div class="empty">Main vide</div>';
     } else $('hand').innerHTML = '';
 
     // Énergie : cristaux
     const cur = G.active === bottom ? me.energy : 0, mx = Math.max(me.energyMax || 0, cur);
-    $('gems').innerHTML = Array.from({ length: Math.max(5, mx) }, (_, i) => `<i class="${i < cur ? 'on' : i >= mx ? 'gone' : ''}"></i>`).join('');
+    $('gems').innerHTML = Array.from({ length: Math.max(5, mx, cur) }, (_, i) => `<i class="${i < cur ? 'on' : i >= mx ? 'gone' : ''}"></i>`).join('');
     $('enTxt').textContent = G.active === bottom ? `${cur} / ${mx}` : `– / ${mx}`;
-    $('fils').innerHTML = Array.from({ length: E.MAX_FILS }, (_, i) => `<i class="${i < me.fils ? 'on' : ''}"></i>`).join('') + `<span>${me.fils}/${E.MAX_FILS}</span>`;
+    renderFragment(me, fB, acts);
 
     const myTurn = mode === 'human' && G.active === HUMAN && !G.over;
     $('btnTension').disabled = !acts.some((a) => a.type === 'tension');
-    $('btnFil').disabled = !acts.some((a) => a.type === 'fil');
+    $('btnTension').title = 'Puiser dans le Fragment (◆3) : +1 Énergie ce tour.\nUne fois par tour : c’est Puiser OU le pouvoir ◆3 d’une créature.';
     $('btnApo').disabled = !acts.some((a) => a.type === 'apo');
-    $('btnApo').textContent = me.awakened ? '✨ Utilisé' : '✨ Éveil';
-    $('btnApo').title = `Éveil (6 Éclats, une fois par partie) : ${C[fB.awaken].name}`;
+    $('btnApo').textContent = me.awakened ? '✨ Éveillé' : '✨ Éveil';
+    $('btnApo').title = `Éveil du Fragment (6 éclats, une fois par partie) : ${C[fB.awaken].name} entre en jeu gratuitement.`;
     $('btnEnd').disabled = !myTurn;
     $('endw').classList.toggle('off', !myTurn);
     const anyPlay = acts.some((a) => a.type !== 'end');
@@ -631,7 +729,7 @@
       const step = sel.clicks.length;
       const own = [...targets].every((t) => t.startsWith(`S:${HUMAN}:`));
       pr = (step === 0 && sel.src !== 'fil') ? 'Choisissez un emplacement en surbrillance'
-        : (step === 0 ? 'Choisissez la créature dont vous utilisez le pouvoir' : own ? 'Choisissez une de vos créatures' : 'Choisissez une cible ennemie');
+        : (sel.src === 'fil' ? (own ? 'Pouvoir ◆3 : choisissez une de vos créatures' : 'Pouvoir ◆3 : choisissez une cible ennemie') : own ? 'Choisissez une de vos créatures' : 'Choisissez une cible ennemie');
       pr += ' <button id="btnCancel">Annuler</button>'; act = true;
     } else if (myTurn) pr = 'Cliquez sur une carte en main puis sur un emplacement libre';
     else if (!G.over) pr = mode === 'watch' ? 'Les IA s’affrontent…' : 'L’adversaire réfléchit…';
@@ -681,11 +779,12 @@
     const h = e.target.closest('[data-h]');
     if (h) { const src = 'h' + h.dataset.h; if (sel && sel.src === src) { sel = null; render(); } else select(src); return; }
     const t = e.target.closest('[data-t]');
-    if (t) clickTarget(t.dataset.t);
+    if (!t) return;
+    if (!sel && powerReady.has(t.dataset.t)) { sel = { src: 'fil', clicks: [] }; clickTarget(t.dataset.t); return; }
+    clickTarget(t.dataset.t);
   });
   $('game').addEventListener('mouseover', (e) => { const c = e.target.closest('[data-uid]'); if (c) zoom(+c.dataset.uid); });
   $('btnTension').onclick = () => select('tension');
-  $('btnFil').onclick = () => select('fil');
   $('btnApo').onclick = () => select('apo');
   $('btnEnd').onclick = endHumanTurn;
   $('btnMenu').onclick = () => show('setup');
@@ -751,7 +850,7 @@
           <tr><td>Victoires</td><td>${pct(r.w[0], N)}</td><td>${pct(r.w[1], N)}</td></tr>
           <tr><td>Énergie utilisée</td><td>${(100 * r.eu[0] / r.ea[0]).toFixed(0)} %</td><td>${(100 * r.eu[1] / r.ea[1]).toFixed(0)} %</td></tr>
           <tr><td>Éveils / partie</td><td>${(r.apo[0] / N).toFixed(2)}</td><td>${(r.apo[1] / N).toFixed(2)}</td></tr>
-          <tr><td>Tensions / partie</td><td>${(r.ten[0] / N).toFixed(2)}</td><td>${(r.ten[1] / N).toFixed(2)}</td></tr>
+          <tr><td>Puiser + pouvoirs ◆3 / partie</td><td>${(r.ten[0] / N).toFixed(2)}</td><td>${(r.ten[1] / N).toFixed(2)}</td></tr>
         </table>
         <p>Le premier joueur gagne <b>${pct(r.first, N)}</b> des parties · nuls ${r.draw} · PV restants du vainqueur ${(r.hpLeft / Math.max(1, N - r.draw)).toFixed(1)} en moyenne</p>
         <p>Durée moyenne <b>${avg.toFixed(1)} tours</b> par joueur (objectif 5 à 7) · <b>${pct(r.rideau, N)}</b> des parties atteignent le Rideau</p>

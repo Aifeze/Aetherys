@@ -25,7 +25,7 @@
   // ---------------------------------------------------------------------------
   // Cartes
   // play : cible de l'effet à l'invocation ('enemy' | 'ally' | undefined)
-  // fil  : cible du pouvoir de Tension ('enemy' | 'ally' | 'none')
+  // fil  : cible du pouvoir ◆3 (3 Éclats) ('enemy' | 'ally' | 'none')
   // ---------------------------------------------------------------------------
   const CARDS = {
     // --- Ténèbres ---
@@ -36,13 +36,13 @@
     sorciere: { f: 'T', name: 'La Sorcière', cost: 3, atk: 2, hp: 4, rarity: 'Épique', race: 'Ensorceleuse', play: 'enemy',
       text: 'Mauvais Œil : à l’invocation, une créature ennemie a -2 ATQ jusqu’à la fin de son prochain tour. Dernier Maléfice : à sa mort, la créature en face perd 1 ATQ.' },
     pantin: { f: 'T', name: 'Le Pantin', cost: 3, atk: 3, hp: 4, rarity: 'Légendaire', race: 'Marionnette Maudite', fil: 'none',
-      text: 'Contrôle : quand il inflige des dégâts de combat, Défausse forcée. Marionnette Infernale : à sa mort, laisse une Marionnette 2/1. Tension : Défausse forcée.' },
+      text: 'Contrôle : quand il inflige des dégâts de combat, Défausse forcée. Marionnette Infernale : à sa mort, laisse une Marionnette 2/1. ◆3 : Défausse forcée.' },
     cavalier: { f: 'T', name: 'Le Cavalier Sans Tête', cost: 4, atk: 3, hp: 4, rarity: 'Épique', race: 'Cavalier Spectral', charge: true,
       text: 'Charge Spectrale : peut attaquer le tour où il est posé. Terreur Nocturne : la créature qu’il attaque ne riposte pas.' },
     marionnettiste: { f: 'T', name: 'Le Marionnettiste', cost: 5, atk: 3, hp: 4, rarity: 'Légendaire', race: 'Maître des Ombres', play: 'enemy',
       text: 'Contrôle Funeste : à l’invocation, une créature ennemie frappe son propre Maître avec son ATQ (3 au plus). Lien avec le Pantin : ton Pantin a +2 ATQ.' },
     faucheuse: { f: 'T', name: 'La Faucheuse', cost: 5, atk: 4, hp: 4, rarity: 'Légendaire', race: 'Esprit', fil: 'enemy',
-      text: 'Moisson : quand une autre créature est détruite, +1/+1 (max +2). Tension : détruit une créature ennemie qui a 2 PV ou moins.' },
+      text: 'Moisson : quand une autre créature est détruite, +1/+1 (max +2). ◆3 : détruit une créature ennemie qui a 2 PV ou moins.' },
     maitres: { f: 'T', name: 'Les Maîtres du Destin', awaken: true, atk: 3, hp: 4, rarity: 'Légendaire', race: 'Duo Maudit', play: 'enemy',
       text: 'Fils Croisés : prends le contrôle d’une créature ennemie (elle rejoint un de tes emplacements vides, sinon elle est détruite). Destin Forcé : elle gagne +1/+1.' },
     marionnette: { f: 'T', name: 'Marionnette', token: true, art: 'pantin', atk: 2, hp: 1, rarity: 'Jeton', race: 'Marionnette', text: 'Laissée par le Pantin.' },
@@ -55,7 +55,7 @@
     viking: { f: 'G', name: 'Le Viking', cost: 3, atk: 3, hp: 5, rarity: 'Épique', race: 'Guerrier des Cimes',
       text: 'Sang du Nord : ne peut pas être Gelé. Bouclier du Col : subit 1 dégât de combat de moins.' },
     noel: { f: 'G', name: 'Le Père Noël', cost: 3, atk: 1, hp: 4, rarity: 'Légendaire', race: 'Gardien de la Montagne', fil: 'enemy',
-      text: 'Soutien Alpin : tes autres créatures ont +1 ATQ. Tension : Souffle Givrant, Gèle une créature ennemie.' },
+      text: 'Soutien Alpin : tes autres créatures ont +1 ATQ. ◆3 : Souffle Givrant, Gèle une créature ennemie.' },
     dragon: { f: 'G', name: 'Le Dragon de Givre', cost: 4, atk: 3, hp: 5, rarity: 'Épique', race: 'Dragon',
       text: 'Tempête des Hautes-Cimes : à l’invocation, Gèle les 2 créatures ennemies les plus fortes.' },
     yeti: { f: 'G', name: 'Le Yéti', cost: 5, atk: 5, hp: 5, rarity: 'Légendaire', race: 'Bête des Montagnes', charge: true,
@@ -77,7 +77,7 @@
     deesse: { f: 'L', name: 'La Déesse de l’Aube', cost: 4, atk: 3, hp: 5, rarity: 'Légendaire', race: 'Divinité Solaire',
       text: 'Lumière Guérisseuse : à l’invocation, tes autres créatures récupèrent 3 PV et gagnent +1 ATQ jusqu’à la fin du tour.' },
     phenix: { f: 'L', name: 'Le Phénix', cost: 5, atk: 4, hp: 4, rarity: 'Légendaire', race: 'Phénix', fil: 'none',
-      text: 'Renaissance : la première fois qu’il est détruit, il revient au début de ton tour suivant avec 2 PV, sauf s’il était Gelé. Tension : Flammes Purificatrices, 1 dégât à chaque créature ennemie.' },
+      text: 'Renaissance : la première fois qu’il est détruit, il revient au début de ton tour suivant avec 2 PV, sauf s’il était Gelé. ◆3 : Flammes Purificatrices, 1 dégât à chaque créature ennemie.' },
     archange: { f: 'L', name: 'L’Archange du Soleil', cost: 5, atk: 4, hp: 5, rarity: 'Légendaire', race: 'Ange', play: 'enemy',
       text: 'Lumière Purificatrice : à l’invocation, 2 dégâts à une créature ennemie (4 si elle est des Ténèbres). Aura Solaire : tes autres créatures ont +1 ATQ.' },
     trinite: { f: 'L', name: 'La Trinité de l’Aube', awaken: true, atk: 4, hp: 6, rarity: 'Légendaire', race: 'Trio Céleste',
@@ -95,7 +95,7 @@
     golem: { f: 'F', name: 'Le Golem de Fer', cost: 4, atk: 3, hp: 6, rarity: 'Épique', race: 'Golem', garde: true,
       text: 'Garde. Gardien de la Forge : tes créatures adjacentes subissent 1 dégât de moins.' },
     runes: { f: 'F', name: 'Le Maître des Runes', cost: 4, atk: 2, hp: 5, rarity: 'Légendaire', race: 'Nain Runegraveur', nain: true, fil: 'ally',
-      text: 'Sceau Protecteur : à l’invocation, 2 autres de tes créatures ignorent les prochains dégâts qu’elles subiraient. Tension : Sceau sur une créature.' },
+      text: 'Sceau Protecteur : à l’invocation, 2 autres de tes créatures ignorent les prochains dégâts qu’elles subiraient. ◆3 : Sceau sur une créature.' },
     roinains: { f: 'F', name: 'Le Roi des Nains', cost: 5, atk: 4, hp: 6, rarity: 'Légendaire', race: 'Nain Roi', nain: true,
       text: 'Seigneur des Monts : tes autres Nains ont +1 ATQ. Richesse des Profondeurs : au début de ton tour, +1 Énergie.' },
     freres: { f: 'F', name: 'Les Frères de l’Enclume', awaken: true, atk: 5, hp: 6, rarity: 'Légendaire', race: 'Fraternité Naine',
@@ -111,7 +111,7 @@
     pirate: { f: 'A', name: 'Le Pirate Maudit', cost: 3, atk: 3, hp: 4, rarity: 'Épique', race: 'Corsaire Englouti',
       text: 'Butin Englouti : à l’invocation, +1 Énergie ce tour. Dîme des Épaves : l’adversaire a 1 Énergie de moins à son prochain tour.' },
     roimers: { f: 'A', name: 'Le Roi des Mers', cost: 4, atk: 3, hp: 5, rarity: 'Légendaire', race: 'Souverain des Marées', fil: 'enemy',
-      text: 'Marée Descendante : à l’invocation, les 2 créatures ennemies les plus fortes ont -2 ATQ jusqu’à la fin de leur prochain tour. Pression Royale : tes créatures infligent +1 dégât aux créatures affaiblies. Tension : -2 ATQ à une créature.' },
+      text: 'Marée Descendante : à l’invocation, les 2 créatures ennemies les plus fortes ont -2 ATQ jusqu’à la fin de leur prochain tour. Pression Royale : tes créatures infligent +1 dégât aux créatures affaiblies. ◆3 : -2 ATQ à une créature.' },
     kraken: { f: 'A', name: 'Le Kraken', cost: 5, atk: 5, hp: 6, rarity: 'Légendaire', race: 'Titan Tentaculaire',
       text: 'Tentacules Déchaînés : quand il attaque une créature, il inflige aussi 2 dégâts à une autre créature ennemie. Titan des Profondeurs : ne peut pas être Gelé.' },
     leviathan: { f: 'A', name: 'Le Léviathan', cost: 5, atk: 5, hp: 5, rarity: 'Légendaire', race: 'Titan Serpentin',
@@ -129,7 +129,7 @@
     centaure: { f: 'N', name: 'Le Centaure', cost: 3, atk: 3, hp: 3, rarity: 'Épique', race: 'Éclaireur des Bois', charge: true,
       text: 'Charge : peut attaquer le tour où il est posé. Élan du Gué : +1 ATQ lors de sa première attaque.' },
     druide: { f: 'N', name: 'Le Druide', cost: 4, atk: 3, hp: 5, rarity: 'Légendaire', race: 'Sage de Sylvaris', fil: 'ally',
-      text: 'Croissance Guidée : la première créature que tu poses chaque tour gagne +1/+1. Tension : une créature gagne +1/+1.' },
+      text: 'Croissance Guidée : la première créature que tu poses chaque tour gagne +1/+1. ◆3 : une créature gagne +1/+1.' },
     bigfoot: { f: 'N', name: 'Bigfoot', cost: 5, atk: 5, hp: 5, rarity: 'Légendaire', race: 'Bête de Sylvaris',
       text: 'Camouflage : les capacités ennemies ne peuvent pas le cibler avant ton prochain tour. Force Sauvage : +2 ATQ contre une créature blessée.' },
     arbre: { f: 'N', name: 'L’Arbre Ancien', cost: 5, atk: 3, hp: 7, rarity: 'Légendaire', race: 'Chêne Primordial',
@@ -503,7 +503,7 @@
     p.hand.forEach((c, idx) => {
       const d = CARDS[c.id];
       const variants = [{ tension: false, cost: Math.max(0, d.cost - p.discount) }];
-      if (forAI && !p.tension && p.fils >= 3 && p.discount === 0 && d.cost > 0) variants.push({ tension: true, cost: d.cost - 1 });
+      if (forAI && !p.tension && p.fils >= 3 && d.cost > 0) variants.push({ tension: true, cost: d.cost - 1 });
       for (const v of variants) {
         if (v.cost > p.energy) continue;
         [0, 1, 2].forEach((l) => {
@@ -517,7 +517,7 @@
     });
 
     if (!p.tension && p.fils >= 3) {
-      if (!forAI && p.discount === 0) acts.push({ type: 'tension', clicks: [] });
+      if (!forAI) acts.push({ type: 'tension', clicks: [] });
       p.board.forEach((c, l) => {
         if (!c || c.charm) return;
         const f = CARDS[c.id].fil;
@@ -549,16 +549,16 @@
   function applyAction(G, pi, a) {
     const p = G.players[pi], o = opp(pi);
     if (a.type === 'play') {
-      if (a.tension) { p.fils -= 3; p.tension = true; p.discount = 1; G.stats.tension[pi]++; log(G, `💠 Tension : -1 Énergie.`); }
+      if (a.tension) { p.fils -= 3; p.tension = true; p.energy += 1; G.stats.tension[pi]++; log(G, `◆ ${who(G, pi)} puise dans son Fragment : +1 Énergie.`); }
       playCard(G, pi, a.idx, a.clicks);
     } else if (a.type === 'tension') {
-      p.fils -= 3; p.tension = true; p.discount = 1; G.stats.tension[pi]++;
-      log(G, `💠 ${who(G, pi)} utilise Tension : la prochaine carte coûte 1 de moins.`);
+      p.fils -= 3; p.tension = true; p.energy += 1; G.stats.tension[pi]++;
+      log(G, `◆ ${who(G, pi)} puise dans son Fragment : +1 Énergie.`);
     } else if (a.type === 'fil') {
       p.fils -= 3; p.tension = true; G.stats.tension[pi]++;
       const { l } = parseS(a.clicks[0]);
       const c = p.board[l], tg = a.clicks[1] ? parseS(a.clicks[1]) : null;
-      log(G, `💠 Tension : pouvoir de ${nm(c)}.`);
+      log(G, `◆ ${nm(c)} libère son pouvoir.`);
       switch (c.id) {
         case 'pantin': forcedDiscard(G, o); break;
         case 'faucheuse': { const t = G.players[o].board[tg.l]; log(G, `🌑 La Faucheuse récolte ${nm(t)}.`); t.hp = 0; resolveDeaths(G); break; }
