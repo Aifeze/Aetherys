@@ -295,9 +295,34 @@
   #stage .hand .hs:hover .card.selected { transform: rotate(calc(-1 * var(--r))) translateY(-34px); }
   #stage .hand .empty { position: absolute; left: -100px; width: 200px; top: 50px; text-align: center; color: #c8bea8; font-style: italic; }
 
-  #stage #banner .over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; padding: 26px 60px; text-align: center; font-size: 36px;
-    color: #f3e2b5; border: 2px solid #c9a55a; border-radius: 10px; background: rgba(12,14,12,.94); box-shadow: 0 0 0 4px rgba(0,0,0,.5), 0 0 80px rgba(0,0,0,.95); }
-  #stage #banner .over button { font-size: 18px; margin: 14px 6px 0; }
+  /* écran de fin de partie */
+  #stage #banner .ovBack { position: absolute; left: 0; top: 0; width: 1344px; height: 756px; z-index: 19;
+    background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.25), rgba(0,0,0,.82) 70%); animation: ovFade .6s; }
+  #stage #banner .over { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); z-index: 20; width: 560px; padding: 78px 44px 30px; text-align: center;
+    color: #e9dcc0; border: 1px solid #8a6a2e; background: radial-gradient(ellipse at 50% 20%, rgba(52,38,22,.98), rgba(14,10,7,.98) 72%);
+    box-shadow: 0 0 0 4px rgba(0,0,0,.75), 0 0 0 5px #c9a55a, 0 0 0 9px rgba(0,0,0,.6), 0 0 0 10px #6d5426, 0 30px 90px rgba(0,0,0,.9),
+      0 0 140px color-mix(in srgb, var(--fc) 35%, transparent); animation: ovIn .7s cubic-bezier(.2,1.25,.4,1); }
+  #stage #banner .over::before, #stage #banner .over::after { content: ""; position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+    background: linear-gradient(135deg, #f6dc96, #8a6a2e); transform: rotate(45deg); box-shadow: 0 0 0 2px #120d08; }
+  #stage #banner .over::before { top: -12px; } #stage #banner .over::after { bottom: -12px; }
+  .ovCrest { position: absolute; left: 50%; top: -74px; width: 150px; height: 150px; margin-left: -75px; }
+  .ovCrest svg { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 6px 10px #000) drop-shadow(0 0 18px var(--fc)); }
+  .ovRays { position: absolute; inset: -70px; border-radius: 50%; animation: spin 24s linear infinite;
+    background: repeating-conic-gradient(rgba(255,220,140,.22) 0 7deg, transparent 7deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%); }
+  .lose .ovRays { display: none; }
+  .ovTitle { font: 700 62px/1.05 var(--fT); letter-spacing: .04em; margin-top: 6px;
+    background: linear-gradient(180deg, #fff6d8 10%, #f0cf7e 45%, #a87a2c 80%, #6d4b16); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #1d1206) drop-shadow(0 0 18px rgba(240,200,110,.35)); }
+  .lose .ovTitle { background-image: linear-gradient(180deg, #f1e3dc 5%, #c98b84 45%, #7a2020 85%); filter: drop-shadow(0 3px 0 #1a0606) drop-shadow(0 0 18px rgba(200,40,30,.35)); }
+  .draw .ovTitle { background-image: linear-gradient(180deg, #ffffff, #c9cdd6 50%, #6b7080); }
+  .ovRule { width: 72%; height: 1px; margin: 14px auto 12px; background: linear-gradient(90deg, transparent, #c9a55a, transparent); position: relative; }
+  .ovRule::after { content: ""; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; transform: rotate(45deg); background: #e8c77a; }
+  .ovSub { font: italic 18px/1.4 var(--fB); color: #d8cbb0; text-shadow: 0 1px 2px #000; }
+  .ovBtns { margin-top: 22px; display: flex; gap: 22px; justify-content: center; }
+  @keyframes ovIn { from { opacity: 0; transform: translate(-50%, -44%) scale(.85); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes ovFade { from { opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   /* polices : Cinzel Decorative (titres), Cinzel (noms, chiffres, boutons), Almendra (texte) */
   #stage button, .acts button, .menuBtn { font-family: var(--fH) !important; font-weight: 700; }
@@ -373,6 +398,150 @@
     border-top: 1px solid color-mix(in srgb, var(--c) 60%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
     animation: toast 1.15s ease-out forwards; }
   @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 72% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.04); } }
+
+  /* --- salon en ligne --- */
+  .online { margin: 0 auto 34px; max-width: 760px; }
+  .onl { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 16px 18px;
+    background: rgba(14,11,16,.82); border: 1px solid var(--line); border-radius: 4px; }
+  .onl label { color: #cfc3a8; display: flex; gap: 8px; align-items: center; }
+  .onl input { width: 150px; } #joinCode { width: 92px; text-transform: uppercase; letter-spacing: .3em; font-family: var(--fH); font-weight: 700; text-align: center; }
+  .onl .or { color: #8d826c; font-style: italic; }
+  #netMsg { text-align: center; margin-top: 12px; min-height: 22px; color: #d8cdb5; }
+  #netMsg.err { color: #ff9a8a; }
+  #netMsg .code { display: inline-block; margin: 6px 0; padding: 6px 22px; font: 700 34px var(--fT); letter-spacing: .25em; color: #ffe7a8;
+    border: 1px solid #8a6a2e; background: rgba(0,0,0,.5); text-shadow: 0 0 14px rgba(255,210,120,.5); user-select: all; }
+  #netMsg button { margin-left: 8px; }
+  .netBadge { position: absolute; left: 50%; top: 88px; transform: translateX(-50%); z-index: 40; padding: 4px 14px; font: 13px var(--fB);
+    background: rgba(120,20,20,.85); border: 1px solid #ff8a7a; color: #fff; border-radius: 3px; display: none; }
+
+  /* --- boutons et champs dans le thème : métal doré, losanges aux extrémités --- */
+  .page button, header button, #banner button {
+    position: relative; font: 700 13px var(--fH); letter-spacing: .12em; text-transform: uppercase; color: #ecdcb4; padding: 9px 22px; border-radius: 1px;
+    border: 1px solid transparent; text-shadow: 0 1px 2px #000; transition: filter .15s, color .15s, box-shadow .15s;
+    background: linear-gradient(180deg, #2e2419, #15100b) padding-box, linear-gradient(180deg, #f0d48c, #7a5a24 50%, #c9a55a) border-box;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), inset 0 1px 0 1px rgba(255,235,180,.12), 0 3px 8px rgba(0,0,0,.55); }
+  .page button::before, .page button::after, header button::before, header button::after, #banner button::before, #banner button::after {
+    content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; transform: rotate(45deg);
+    background: linear-gradient(135deg, #f8e2a2, #8a6a2e); box-shadow: 0 0 0 1px #120d08; }
+  .page button::before, header button::before, #banner button::before { left: -4px; }
+  .page button::after, header button::after, #banner button::after { right: -4px; }
+  .page button:hover:not(:disabled), header button:hover:not(:disabled), #banner button:hover:not(:disabled) {
+    color: #fff6da; filter: brightness(1.15); box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), inset 0 1px 0 1px rgba(255,235,180,.2), 0 0 16px rgba(243,213,142,.35), 0 3px 8px rgba(0,0,0,.55); }
+  .page button:disabled, #banner button:disabled { filter: grayscale(.8) brightness(.7); opacity: .8; }
+  .page button.primary, #banner button.primary { color: #23160a; text-shadow: 0 1px 0 rgba(255,240,200,.5);
+    background: linear-gradient(180deg, #f3d58e, #c29545 45%, #8a6024) padding-box, linear-gradient(180deg, #fff2c8, #6d4b16) border-box; }
+  .page button.primary:hover:not(:disabled), #banner button.primary:hover:not(:disabled) { color: #120b04; }
+  .page button.primary.big { font: 700 21px var(--fT); letter-spacing: .06em; padding: 15px 54px; text-transform: none; }
+  .page button.primary.big::before, .page button.primary.big::after { width: 11px; height: 11px; margin-top: -5.5px; }
+  .page button.primary.big::before { left: -6px; } .page button.primary.big::after { right: -6px; }
+  #banner button { font-size: 15px; padding: 11px 30px; }
+  header button { font-size: 12px; padding: 7px 18px; }
+  .tabs button.on { color: #23160a; text-shadow: none; background: linear-gradient(180deg, #f3d58e, #b48a3c) padding-box, linear-gradient(180deg, #fff2c8, #6d4b16) border-box; }
+  .page input, .page select { font: 15px var(--fB); color: #f1e6cc; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(20,15,10,.7)); border: 1px solid #4a3a1e;
+    border-bottom-color: #b48a3c; border-radius: 1px; padding: 7px 10px; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); outline: none; }
+  .page input:focus, .page select:focus { border-color: #c9a55a; box-shadow: inset 0 2px 6px rgba(0,0,0,.6), 0 0 10px rgba(243,213,142,.35); }
+  .page input::placeholder { color: #7d6f57; }
+  .page select { cursor: pointer; } .page select option { background: #1a140e; }
+  #joinCode { font: 700 16px var(--fH) !important; letter-spacing: .3em; }
+
+  /* ---------- Lisibilité : mots-clés, aide, aperçu du combat ---------- */
+  .kwi { width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -.2em; flex: none; }
+  .card .tx .kl { display: block; }
+  .card .tx .kl .kwi { color: var(--cb); margin-right: .25em; filter: drop-shadow(0 0 .3cqw rgba(0,0,0,.6)); }
+  .card .tx .kl b { font-family: var(--fH); font-size: .92em; letter-spacing: .01em; }
+  .card:not(.big) .tx { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1cqw 3.5cqw; font-size: 6.4cqw; }
+  .card:not(.big) .tx .kc { display: inline-flex; align-items: center; gap: 1cqw; white-space: nowrap; font-family: var(--fH); }
+  .card .badges .kwi, .bcard .badges .kwi { width: 1em; height: 1em; display: block; }
+  .st { display: grid; place-items: center; border-radius: 50%; padding: 2px; background: rgba(8,10,14,.78); box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+  .card .badges .st { padding: 1cqw; }
+  .st-gel { color: #a8e6ff; } .st-envout { color: #ff9ad5; } .st-affaibli { color: #c58bff; } .st-sceau { color: #ffe9a8; } .st-camouflage { color: #7de0a0; } .st-pose { color: #d8d0c0; }
+  .bcard .kws { position: absolute; left: 34px; right: 34px; top: 128px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+  .bcard .kws span { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: rgba(8,10,14,.8); color: #f1d48b; font-size: 11px;
+    box-shadow: 0 0 0 1px rgba(241,212,139,.5); }
+
+  /* panneau d'explication à côté de la grande carte */
+  #kw { position: absolute; left: 322px; top: 100px; width: 196px; max-height: 640px; overflow: hidden; z-index: 40; pointer-events: none; display: none;
+    padding: 10px 11px 8px; background: linear-gradient(180deg, rgba(22,17,11,.96), rgba(12,10,8,.96)); border: 1px solid #8a6a2e;
+    box-shadow: 0 0 0 1px #000, 0 10px 30px rgba(0,0,0,.8), inset 0 0 18px rgba(241,212,139,.06); font: 12.5px/1.28 var(--fB); color: #e9dfc8; }
+  #kw.on { display: block; animation: kwIn .12s ease-out; }
+  @keyframes kwIn { from { opacity: 0; transform: translateX(-6px); } }
+  #kw .kwH { font: 700 13.5px var(--fH); color: #f3e2b5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  #kw .role { font: 700 9.5px var(--fH); letter-spacing: .08em; text-transform: uppercase; color: #1a1208; background: var(--fc); padding: 1px 5px; }
+  #kw .kwRole { color: #b9ab8d; font-style: italic; font-size: 11.5px; margin: 2px 0 6px; }
+  #kw .kwSec { font: 700 9.5px var(--fH); letter-spacing: .12em; text-transform: uppercase; color: #c9a55a; margin: 7px 0 3px; border-top: 1px solid rgba(241,212,139,.18); padding-top: 5px; }
+  #kw .kwI { display: flex; gap: 6px; margin: 3px 0; }
+  #kw .kwI > .kwi { width: 16px; height: 16px; margin-top: 1px; }
+  #kw .kwI b { font: 700 11.5px var(--fH); }
+  #kw .kwI i { color: #9d917a; font-size: 11px; }
+  #kw .kwI p { margin: 1px 0 0; color: #d4c9b0; }
+  #kw .cost { color: #ffd25c; }
+
+  /* cartes qui vont ensemble */
+  .bcard.syn .fr { filter: hue-rotate(var(--hc, 0deg)) drop-shadow(0 0 7px #ffd86b) drop-shadow(0 0 2px #ffd86b) !important; }
+  .bcard.syn::before, #stage .hand .card.syn::before { content: "Synergie"; position: absolute; z-index: 3; left: 50%; top: -9px; transform: translateX(-50%);
+    font: 700 9.5px var(--fH); letter-spacing: .08em; text-transform: uppercase; color: #1a1208; background: #ffd86b; padding: 1px 6px; white-space: nowrap; box-shadow: 0 0 8px #ffd86b; }
+  #stage .hand .card.syn { box-shadow: 0 0 0 2px #ffd86b, 0 0 16px rgba(255,216,107,.75); }
+  #stage .hand .card .link { position: absolute; z-index: 2; right: -6px; top: 30%; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
+    background: #1a1208; color: #ffd86b; box-shadow: 0 0 0 1.5px #ffd86b, 0 0 8px rgba(255,216,107,.7); font-size: 13px; }
+
+  /* aperçu du combat */
+  #pv { position: absolute; left: 0; top: 0; width: 1344px; height: 756px; pointer-events: none; z-index: 55; overflow: visible; }
+  #pv .arr { fill: none; stroke: #ffcf6b; stroke-width: 3.5; stroke-linecap: round; filter: drop-shadow(0 0 3px #000); stroke-dasharray: 9 6; animation: pvDash .8s linear infinite; }
+  #pv .arr.m { stroke: #ff6b5b; stroke-width: 4.5; }
+  @keyframes pvDash { to { stroke-dashoffset: -15; } }
+  #pv .tip { fill: #ffcf6b; } #pv .tip.m { fill: #ff6b5b; }
+  #pv .dmg circle { fill: #3a0c08; stroke: #ff8a6b; stroke-width: 2; } #pv .dmg text { fill: #fff; font: 700 17px var(--fH); text-anchor: middle; dominant-baseline: central; }
+  #pv .skull { color: #ff5a4a; } #pv .skull rect { fill: rgba(60,0,0,.45); }
+  #pv .idle text, #pv .lbl text { font: 700 11px var(--fH); fill: #f3e2b5; text-anchor: middle; letter-spacing: .04em; }
+  #pv .idle rect, #pv .lbl rect { fill: rgba(10,8,6,.85); stroke: #8a6a2e; }
+  #pv .mdmg text { font: 700 26px var(--fT); fill: #ff6b5b; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 4px; }
+  #pv .mdmg .fatal { font: 700 14px var(--fH); fill: #ffd86b; letter-spacing: .1em; }
+
+  /* guide */
+  .guideBtn { position: absolute; left: 456px; top: 8px; font-size: 13px !important; padding: 3px 10px !important; color: #f3e2b5 !important;
+    background: rgba(10,14,12,.7) !important; border: 1px solid #c9a55a !important; border-radius: 4px !important; }
+  #guide { position: fixed; inset: 0; z-index: 1000; display: none; place-items: center; background: rgba(5,4,3,.72); backdrop-filter: blur(3px); }
+  #guide.on { display: grid; }
+  #guide .gp { position: relative; width: min(980px, 94vw); height: min(680px, 90vh); display: flex; flex-direction: column; background: linear-gradient(180deg, #1d160e, #110d09);
+    border: 1px solid #b48a3c; box-shadow: 0 0 0 4px #110d09, 0 0 0 5px #6d5226, 0 20px 60px #000; color: #e9dfc8; font: 15px/1.45 var(--fB); }
+  #guide .gh { display: flex; align-items: center; gap: 8px; padding: 14px 18px 0; flex-wrap: wrap; }
+  #guide .gh h2 { margin: 0 14px 0 0; font: 700 24px var(--fT); color: #f3e2b5; }
+  #guide .gh button.on { background: linear-gradient(180deg, #f3d58e, #b4873a) !important; color: #1a1208 !important; }
+  #guide .gx { position: absolute; right: 12px; top: 10px; }
+  #guide .gb { flex: 1; overflow-y: auto; padding: 14px 22px 22px; scrollbar-width: thin; scrollbar-color: #8a6a2e transparent; }
+  #guide h3 { font: 700 15px var(--fH); letter-spacing: .1em; text-transform: uppercase; color: #e8c77a; margin: 16px 0 6px; }
+  #guide h3:first-child { margin-top: 4px; }
+  #guide p { margin: 4px 0 8px; } #guide b { color: #fff3d6; }
+  #guide .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  #guide .kwRow { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(241,212,139,.12); }
+  #guide .kwRow .kwi { width: 22px; height: 22px; margin-top: 2px; }
+  #guide .kwRow b { font-family: var(--fH); }
+  #guide .step { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; }
+  #guide .step .n { flex: none; width: 24px; height: 24px; display: grid; place-items: center; font: 700 13px var(--fH); color: #1a1208; background: #e8c77a; transform: rotate(45deg); margin-top: 2px; }
+  #guide .step .n span { transform: rotate(-45deg); }
+  .plan { --fc: #e8c77a; border: 1px solid color-mix(in srgb, var(--fc) 55%, #3a2c14); background: linear-gradient(180deg, color-mix(in srgb, var(--fc) 10%, #15100b), #100c08);
+    padding: 12px 16px; margin: 10px 0; color: #e9dfc8; font: 14.5px/1.45 var(--fB); }
+  .plan .ph { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .plan .ph h4 { margin: 0; font: 700 19px var(--fT); color: var(--fc); }
+  .plan .ph .sty { font: 700 11px var(--fH); letter-spacing: .12em; text-transform: uppercase; color: #1a1208; background: var(--fc); padding: 2px 7px; }
+  .plan .pg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; margin-top: 8px; }
+  .plan .pg h5 { margin: 4px 0 2px; font: 700 11px var(--fH); letter-spacing: .12em; text-transform: uppercase; color: #c9a55a; }
+  .plan ul { margin: 0; padding-left: 18px; } .plan li { margin: 2px 0; }
+  .plan .sy { margin: 3px 0; } .plan .sy b { color: var(--fc); font-family: var(--fH); font-size: 12.5px; }
+  .roleTag { display: inline-block; margin-top: 6px; font: 700 10px var(--fH); letter-spacing: .1em; text-transform: uppercase; color: #1a1208; background: #e8c77a; padding: 1px 6px; }
+  .gcard .gsy { font: 12.5px/1.3 var(--fB); color: #cbbfa4; margin-top: 4px; max-width: 280px; }
+  .gcard .gsy .kwi { color: #ffd86b; }
+
+  /* tutoriel */
+  #coach { position: absolute; z-index: 90; width: 330px; padding: 12px 14px 10px; display: none; background: linear-gradient(180deg, #241a0f, #140f0a); border: 1px solid #c9a55a;
+    box-shadow: 0 0 0 3px #140f0a, 0 0 0 4px #6d5226, 0 12px 30px #000; font: 14.5px/1.4 var(--fB); color: #efe4cb; }
+  #coach.on { display: block; animation: kwIn .2s ease-out; }
+  #coach .ct { font: 700 12px var(--fH); letter-spacing: .14em; text-transform: uppercase; color: #e8c77a; margin-bottom: 4px; }
+  #coach b { color: #fff3d6; }
+  #coach .cb { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font: 12px var(--fH); color: #9d917a; }
+  #coach button { font-size: 12px !important; padding: 3px 12px !important; }
+  #stage .hand .card.nope { animation: bHit .4s; }
+  .coachHi { position: absolute; z-index: 85; pointer-events: none; border: 2px solid #ffd86b; box-shadow: 0 0 0 9999px rgba(0,0,0,.42), 0 0 18px #ffd86b; animation: pulse 1.2s infinite; }
 </style>
 </head>
 <body>
@@ -380,6 +549,7 @@
   <span class="orn">✦</span><h1>Aethérys</h1><span class="orn">✦</span>
   <span class="muted serif">La Guerre des Fragments · prototype v0.6.4</span>
   <span class="spacer"></span>
+  <button id="btnRules">Comment jouer</button>
   <button id="btnCollection">Collection</button>
   <button id="btnHome">Accueil</button>
 </header>
@@ -391,14 +561,27 @@
     <p class="heroLore">Le Fragment s'est brisé. Six royaumes se disputent ses éclats.<br>Choisis ta bannière.</p>
   </section>
   <div class="factions" id="factionPicks"></div>
+  <div id="pickPlan"></div>
   <p class="pickHint">Clic : ta faction · Maj + clic (ou clic droit) : l'adversaire, sinon tiré au hasard</p>
   <div class="launch">
     <button class="primary big" id="btnPlay">Entrer dans l'arène</button>
     <div class="row sub">
+      <button id="btnTuto">Tutoriel : première partie guidée</button>
       <button id="btnWatch">Regarder IA contre IA</button>
       <label class="muted">Vitesse IA <select id="speed"><option value="1100">lente</option><option value="650" selected>normale</option><option value="250">rapide</option></select></label>
     </div>
   </div>
+  <section class="online" id="onlineBox">
+    <h3 class="sect">Partie en ligne</h3>
+    <div class="onl">
+      <label>Ton nom <input id="pseudo" maxlength="18" placeholder="Pseudo"></label>
+      <button class="primary" id="btnCreate">Créer une partie</button>
+      <span class="or">ou</span>
+      <input id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off">
+      <button id="btnJoin">Rejoindre</button>
+    </div>
+    <div id="netMsg"></div>
+  </section>
   <h3 class="sect">Atelier</h3>
   <div class="box">
     <h3 style="margin-top:0">Simulation de masse (équilibrage)</h3>
@@ -433,6 +616,7 @@
     <h3 style="margin-top:0">Collection — première édition</h3>
     <p class="muted" style="margin-top:-6px">Illustrations et cadres du dépôt Aethérys ; nom, texte et valeurs sont ceux du prototype.</p>
     <div class="tabs" id="colTabs"></div>
+    <div id="colPlan"></div>
     <div class="gallery" id="gallery"></div>
   </div>
 </div>
@@ -442,9 +626,11 @@
   <div class="plate left" id="plateTop"></div>
   <div class="titleTxt">Arène d’Aethérys</div>
   <button class="menuBtn" id="btnMenu">⟵ Menu</button>
+  <button class="guideBtn" id="btnGuide">? Guide</button>
   <div class="plate right" id="plateBot"></div>
 
   <div id="zoom"></div>
+  <div id="kw"></div>
   <div class="chTurn" id="chTurn"></div>
   <div id="log"></div>
 
@@ -461,23 +647,29 @@
   <div class="deckN" id="deckN"></div><div class="discN" id="discN"></div>
 
   <div class="hand" id="hand"></div>
+  <svg id="pv" viewBox="0 0 1344 756"></svg>
   <div id="fxl"></div>
+  <div id="coach"></div>
+  <div class="netBadge" id="netBadge"></div>
   <div id="banner"></div>
  </div>
 </div>
 
+<div id="guide"><div class="gp"><div class="gh" id="guideTabs"></div><button class="gx" id="guideX">Fermer</button><div class="gb" id="guideBody"></div></div></div>
 <script src="engine.js"></script>
+<script src="help.js"></script>
 <script>
 (() => {
-  const E = window.Engine, F = E.FACTIONS, C = E.CARDS;
+  const E = window.Engine, F = E.FACTIONS, C = E.CARDS, H = window.Help;
   const $ = (id) => document.getElementById(id);
-  let myF = 'T', foeF = null, G = null, mode = 'human', HUMAN = 0, sel = null, aiTimer = null, busy = false, gen = 0;
+  let tuto = null, myF = 'T', foeF = null, G = null, mode = 'human', HUMAN = 0, sel = null, aiTimer = null, busy = false, gen = 0, online = false, netRoom = null, netNames = null, oppGone = false;
   let prevUids = new Set(), prevHp = {}, shown = {};
   const art = (id) => `assets/art/${C[id].art}.jpg`;
   const leader = { T: 'marionnettiste', G: 'reine', L: 'archange', F: 'roinains', A: 'roimers', N: 'druide' };
 
   function show(view) {
-    clearTimeout(aiTimer); if (view !== 'game') { gen++; busy = false; }
+    if (view !== 'game') { tuto = null; coachOff(); }
+    clearTimeout(aiTimer); if (view !== 'game') { gen++; busy = false; if (online) netLeave(); }
     ['setup', 'collection', 'game'].forEach((v) => $(v).style.display = v === view ? '' : 'none');
     document.querySelector('header').style.display = view === 'game' ? 'none' : '';
     if (view === 'game') fitStage();
@@ -501,6 +693,7 @@
           <div class="aw">Éveil : ${C[f.awaken].name}</div>
         </div>
       </div>`).join('');
+    $('pickPlan').innerHTML = planHTML(myF);
     document.querySelectorAll('.fpick').forEach((el) => {
       el.onclick = (e) => {
         const k = el.dataset.f;
@@ -511,13 +704,68 @@
       el.oncontextmenu = (e) => { e.preventDefault(); foeF = foeF === el.dataset.f ? null : el.dataset.f; renderPicks(); };
     });
   }
-  renderPicks();
   const opts = Object.entries(F).map(([k, f]) => `<option value="${k}">${f.short}</option>`).join('');
   $('simA').innerHTML = opts; $('simB').innerHTML = opts; $('simB').value = 'G';
 
   $('btnHome').onclick = () => show('setup');
   $('btnPlay').onclick = () => start('human');
   $('btnWatch').onclick = () => start('watch');
+  $('btnTuto').onclick = () => start('human', { tuto: true });
+
+  // ---------- Plans de jeu et guide ----------
+  function planHTML(k) {
+    const f = F[k], P = H.PLAN[k];
+    return `<div class="plan" style="--fc:${f.color}"><div class="ph"><h4>${ic(k)} ${f.short} · ${f.realm}</h4><span class="sty">${P.style}</span></div>
+      <p style="margin:6px 0 0">${P.resume}</p>
+      <div class="pg"><div><h5>Plan de jeu</h5><ul>${P.steps.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+      <div><h5>Synergies</h5>${P.syn.map((x) => `<div class="sy"><b>${C[x.key].name} + ${x.with.map((o) => C[o].name).join(' / ')}</b> : ${x.txt}</div>`).join('')}</div></div></div>`;
+  }
+  const kwRow = (k) => `<div class="kwRow" style="color:${H.KW[k].col}">${H.icon(k)}<div><b>${H.KW[k].name}</b><div style="color:#e2d7bf">${H.KW[k].def}</div></div></div>`;
+  const GUIDE = {
+    bases: { name: 'Les bases', html: () => `
+      <h3>Le but</h3><p>Fais tomber le <b>Maître</b> adverse de 12 PV à 0. Chaque joueur a 3 couloirs : <b>Gauche, Centre, Droite</b>. Les emplacements « Scellé » sur les côtés ne servent pas.</p>
+      <h3>Un tour de jeu</h3>
+      <div class="step"><span class="n"><span>1</span></span><div><b>Tu reçois ton Énergie</b> et tu complètes ta main (3 cartes).</div></div>
+      <div class="step"><span class="n"><span>2</span></span><div><b>Tu poses des créatures</b> : clique une carte de ta main, puis un emplacement « Invoquer ». Tu peux en poser plusieurs si tu as l'Énergie.</div></div>
+      <div class="step"><span class="n"><span>3</span></span><div><b>Tu cliques « Fin de tour »</b> : le combat a lieu. Survole le bouton avant : <b>des flèches montrent qui va frapper qui</b>, les dégâts et les créatures qui vont mourir.</div></div>
+      <h3>${H.icon('energie')} L'Énergie</h3>
+      <p>C'est ta <b>monnaie pour poser des cartes</b> : le chiffre dans la gemme en haut à gauche d'une carte est son coût. Tu as 2 Énergie au premier tour, puis <b>+1 à chaque tour</b>, jusqu'à 5 (celui qui commence n'a que 1 Énergie à son tout premier tour). <b>Ce que tu ne dépenses pas est perdu</b> : essaie de tout utiliser chaque tour. Les cartes à 1-2 sont faites pour le début, celles à 4-5 pour la fin.</p>
+      <h3>Le combat</h3>
+      <p>À la fin de <b>ton</b> tour, tes créatures attaquent de gauche à droite <b>la créature en face d'elles</b>, qui riposte. Si personne n'est en face, elles frappent <b>le Maître</b>. Si une attaque tue la créature d'en face, les dégâts en trop passent au Maître (<b>Percée</b>). Une créature <b>ne frappe pas le tour où elle est posée</b>, sauf si elle a <b>Charge</b>. Poser une créature sur un emplacement déjà occupé par la tienne la remplace.</p>
+      <p><b>Le placement compte</b> : mets une créature solide en face d'une grosse menace, et tes attaquants en face d'un couloir vide pour toucher le Maître.</p>
+      <h3>${H.icon('pouvoir')} Le Fragment</h3>
+      <p>Ton cristal à 6 éclats, à droite. Il gagne <b>1 éclat</b> quand tu poses une créature, quand une de tes créatures meurt et quand ton Maître est touché (2 au plus par tour).</p>
+      <p><b>À 3 éclats</b>, une fois par tour : <b>Puiser</b> (+1 Énergie tout de suite) <b>ou</b> utiliser le <b>pouvoir ◆3</b> d'une de tes créatures (celles qui ont le losange ◆3 : clique-la sur le plateau). Les éclats ne sont pas dépensés : ils comptent toujours pour l'Éveil.</p>
+      <p><b>À 6 éclats</b>, une fois par partie : l'<b>Éveil</b>. La carte de ta faction qui n'est pas dans ton deck (le trio ou duo légendaire) entre en jeu gratuitement avec un effet puissant. C'est souvent le tournant de la partie : garde-lui un emplacement libre.</p>
+      <h3>Le Rideau</h3><p>À partir du 10e tour d'un joueur, son Maître perd 1 PV au début de chaque tour : les parties ne s'éternisent pas.</p>
+      <h3>Lire une carte</h3>
+      <p>En haut à gauche : le <b>coût</b> en Énergie. En bas : <b>ATQ</b> (épée, à gauche) et <b>PV</b> (à droite). Au milieu : ses capacités, chacune avec un <b>mot-clé</b> qui dit <b>quand</b> elle agit. <b>Survole n'importe quelle carte</b> en partie : sa grande version apparaît à gauche avec un panneau qui explique chaque mot-clé, son rôle dans le plan de jeu et les cartes qui vont avec elle (elles s'illuminent avec l'étiquette « Synergie »).</p>` },
+    mots: { name: 'Mots-clés', html: () => `<h3>Quand une capacité agit</h3><div class="cols">${['invoc', 'mort', 'debut', 'fin', 'aura', 'frappe', 'assaut', 'pouvoir'].map(kwRow).join('')}</div>
+      <h3>Capacités permanentes</h3><div class="cols">${['charge', 'garde', 'armure', 'rempart', 'terreur', 'renaissance', 'camouflage', 'insensible', 'enracine', 'jeton'].map(kwRow).join('')}</div>
+      <h3>États et effets</h3><div class="cols">${['gel', 'envout', 'affaibli', 'sceau', 'defausse', 'pose', 'energie'].map(kwRow).join('')}</div>
+      <h3>Rôles des cartes</h3><div class="cols">${Object.values(H.ROLES).map((r) => `<div class="kwRow"><span class="roleTag" style="margin:2px 0 0;flex:none">${r.name}</span><div style="color:#e2d7bf">${r.def}</div></div>`).join('')}</div>` },
+    factions: { name: 'Plans des factions', html: () => Object.keys(F).map(planHTML).join('') },
+  };
+  let guideTab = 'bases';
+  function openGuide(tab) {
+    if (tab) guideTab = tab;
+    $('guideTabs').innerHTML = '<h2>Guide</h2>' + Object.entries(GUIDE).map(([k, g]) => `<button data-g="${k}" class="${k === guideTab ? 'on' : ''}">${g.name}</button>`).join('');
+    $('guideTabs').querySelectorAll('[data-g]').forEach((b) => b.onclick = () => openGuide(b.dataset.g));
+    let body = GUIDE[guideTab].html();
+    // en partie : ta faction et celle de l'adversaire d'abord
+    if (guideTab === 'factions' && G && $('game').style.display !== 'none') {
+      const me = G.players[mode === 'human' ? HUMAN : 0].deckId, foe = G.players[mode === 'human' ? 1 - HUMAN : 1].deckId;
+      body = `<h3>Ta faction</h3>${planHTML(me)}<h3>Ton adversaire</h3>${planHTML(foe)}<h3>Les autres</h3>` + Object.keys(F).filter((k) => k !== me && k !== foe).map(planHTML).join('');
+    }
+    $('guideBody').innerHTML = body; $('guideBody').scrollTop = 0;
+    $('guide').classList.add('on');
+  }
+  const closeGuide = () => $('guide').classList.remove('on');
+  $('guideX').onclick = closeGuide;
+  $('guide').onclick = (e) => { if (e.target.id === 'guide') closeGuide(); };
+  $('btnRules').onclick = () => openGuide('bases');
+  $('btnGuide').onclick = () => openGuide(G && $('game').style.display !== 'none' ? 'factions' : 'bases');
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGuide(); });
 
   // ---------- Collection ----------
   let colF = 'T';
@@ -525,27 +773,33 @@
     $('colTabs').innerHTML = Object.entries(F).map(([k, f]) => `<button class="${k === colF ? 'on' : ''}" data-cf="${k}">${ic(k)} ${f.short}</button>`).join('');
     document.querySelectorAll('[data-cf]').forEach((b) => b.onclick = () => { colF = b.dataset.cf; renderCollection(); });
     const f = F[colF];
+    $('colPlan').innerHTML = planHTML(colF);
     $('gallery').innerHTML = [...f.cards, f.awaken].map((id) => {
-      const d = C[id];
-      return `<div class="gcard">${cardHTML({ id, atk: d.atk, hp: d.hp, maxHp: d.hp }, { big: true })}</div>`;
+      const d = C[id], role = H.ROLE[id], sy = H.synergiesOf(id, d.f);
+      return `<div class="gcard">${cardHTML({ id, atk: d.atk, hp: d.hp, maxHp: d.hp }, { big: true })}
+        ${role ? `<span class="roleTag" style="background:${f.color}" title="${H.ROLES[role].def}">${H.ROLES[role].name}</span>` : ''}
+        ${sy.map((x) => `<div class="gsy">${H.icon('lien')} <b>${x.other.map((o) => C[o].name).join(', ')}</b> : ${x.txt}</div>`).join('')}</div>`;
     }).join('');
   }
   $('btnCollection').onclick = () => { show('collection'); renderCollection(); };
 
   // ---------- Partie ----------
-  function start(m) {
-    mode = m; sel = null; lastZoomDefault = null; prevFils = null; $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {};
+  function start(m, opt) {
+    if (online) netLeave();
+    tuto = opt && opt.tuto ? { i: 0 } : null; coachOff();
+    mode = m; HUMAN = 0; sel = null; lastZoomDefault = null; prevFils = null; $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {};
     const others = Object.keys(F).filter((k) => k !== myF);
     const other = foeF || others[Math.floor(Math.random() * others.length)];
     const labels = m === 'human' ? ['Toi', 'IA'] : ['IA bas', 'IA haut'];
     labels[0] += ` (${F[myF].short})`; labels[1] += ` (${F[other].short})`;
-    G = E.newGame(myF, other, Math.random() < .5 ? 0 : 1, labels);
+    G = tuto ? E.newGame('F', 'T', 0, ['Toi (Forge)', 'IA (Ténèbres)']) : E.newGame(myF, other, Math.random() < .5 ? 0 : 1, labels);
+    if (tuto) tutoSetup();
     G.fxOn = true; G.fx = []; busy = false; gen++; $('fxl').innerHTML = '';
     show('game');
     render();
     if (isAI(G.active)) runAI();
   }
-  const isAI = (pi) => mode === 'watch' || pi !== HUMAN;
+  const isAI = (pi) => !online && (mode === 'watch' || pi !== HUMAN);
   const speed = () => +$('speed').value;
 
   // Gabarit de chaque cadre de faction (coordonnées sur une carte de 600 × 900).
@@ -587,15 +841,24 @@
   const box = (b) => `left:${b[0] / 6}%;top:${b[1] / 9}%;width:${(b[2] - b[0]) / 6}%;height:${(b[3] - b[1]) / 9}%`;
   const ctr = (p) => `left:${p[0] / 6}%;top:${p[1] / 9}%`;
 
-  // Résumé court : noms des capacités.
+  // Texte des cartes : lignes courtes à mot-clé (help.js). Petite carte : seulement les mots-clés.
+  const linesOf = (id) => H.LINES[id] || [];
+  const KSHORT = { pouvoir: '◆3', insensible: 'Insensible', debut: 'Début de tour', fin: 'Fin de tour', mort: 'Dernier souffle' };
   function shortText(d) {
-    const names = d.text.split(/(?<=\.)\s+/).map((s) => s.split(' : ')[0]).filter((s) => s.length < 32);
-    return names.map((n) => n.replace(/\.$/, '')).join(' · ');
+    const ks = [...new Set(linesOf(d.id).map((x) => x.k))];
+    return ks.map((k) => `<span class="kc">${H.icon(k)}${KSHORT[k] || H.KW[k].name}</span>`).join('');
   }
   function abilities(d) {
-    return d.text.split(/(?<=\.)\s+(?=(?:[A-ZÉÈÀÂÎÔÛŒ][^:.]{1,40}|◆3) : )/)
-      .map((p) => `<div>${p.replace(/^([^:.]{1,40}) : /, '<b>$1 :</b> ')}</div>`).join('');
+    return linesOf(d.id).map(({ k, t }) => `<div class="kl">${H.icon(k)}<b>${k === 'pouvoir' ? '◆3' : H.KW[k].name}</b>${t ? ' : ' + t : ''}</div>`).join('');
   }
+  const textLen = (d) => linesOf(d.id).reduce((n, x) => n + x.t.length + H.KW[x.k].name.length + 6, 0);
+  // États (Gel, Envoûtement…) en petites icônes dessinées.
+  function statusList(c, board) {
+    const d = C[c.id];
+    return [c.frozen && ['gel', 'Gelé'], c.charm && ['envout', 'Envoûté'], c.weak && ['affaibli', `Affaibli : -${c.weak} ATQ`], c.ward && ['sceau', 'Sceau'],
+      c.hidden && ['camouflage', 'Camouflé'], board && c.summoned && !d.charge && ['pose', 'Vient d’être posé : ne frappe pas ce tour']].filter(Boolean);
+  }
+  const statusHTML = (c, board) => statusList(c, board).map(([k, t]) => `<span class="st st-${k}" title="${t}">${H.icon(k)}</span>`).join('');
 
   // Icônes de faction dessinées (SVG, couleur = currentColor)
   const ICONS = {
@@ -620,7 +883,7 @@
     if (o.board && c.summoned && !d.charge) cls.push('summoned');
     if (o.extra) cls.push(...o.extra);
     const atk = o.lane !== undefined ? E.effAtk(G, o.owner, o.lane) : c.atk;
-    const badges = [c.frozen ? '❄️' : '', c.charm ? '🎶' : '', c.weak ? '🌀' : '', c.ward ? '🔰' : '', c.hidden ? '🌿' : ''].filter(Boolean).map((b) => `<span>${b}</span>`).join('');
+    const badges = statusHTML(c, false);
     const atkCls = atk > d.atk ? 'buff' : atk < d.atk ? 'nerf' : '', hpCls = c.hp < c.maxHp ? 'dmg' : c.maxHp > d.hp ? 'buff' : '';
     const sh = L.c.light ? '0 0.2cqw 0.4cqw rgba(255,255,255,.35)' : '0 0.3cqw 0.9cqw #000, 0 0 0.4cqw #000';
     const style = `--fc:${f.color};--cn:${L.c.n};--ct:${L.c.t};--cb:${L.c.b};--cf:${L.c.f};--sh:${sh};${o.vars || ''}`;
@@ -629,7 +892,7 @@
       return `font-size:${Math.min(max, (b[2] - b[0]) / 6 * 0.93 * 100 / MCTX.measureText(txt).width).toFixed(2)}cqw`; };
     const nmSize = fit(L.name, d.name, o.big ? 6.3 : 7.4);
     const typeTxt = `${d.token ? 'Jeton' : 'Créature'} — ${d.race}`;
-    const tl = d.text.length + (d.f === 'L' ? 60 : 0), txCls = tl > 200 ? 's3' : tl > 140 ? 's2' : '';
+    const tl = textLen(d) + (d.f === 'L' ? 60 : 0), txCls = tl > 200 ? 's3' : tl > 140 ? 's2' : '';
     const cost = d.token ? '' : d.awaken ? SHARD : (o.cost !== undefined ? o.cost : d.cost);
     const flav = FLAVOR[c.id] || (d.token ? d.text : '');
     return `<div class="${cls.join(' ')}" style="${style}" ${c.uid !== undefined ? `data-uid="${c.uid}"` : ''} ${o.attrs || ''}>
@@ -642,7 +905,7 @@
       ${flav && !d.token ? `<div class="t fl" style="${box(L.flav)}">« ${flav} »</div>` : ''}
       ${cost !== '' ? `<div class="num" style="${ctr(L.cost)}">${cost}</div>` : ''}
       <div class="num ${atkCls}" style="${ctr(L.atk)}">${atk}</div><div class="num ${hpCls}" style="${ctr(L.hp)}">${c.hp}</div>
-      <div class="badges">${badges}</div></div>`;
+      <div class="badges">${badges}</div>${o.link ? `<div class="link" title="Va avec une de tes créatures en jeu">${H.icon('lien')}</div>` : ''}</div>`;
   }
 
   function zoom(uid) {
@@ -668,8 +931,9 @@
     const p = G.players[pi], f = F[p.deckId];
     const hit = prevHp['M' + pi] !== undefined && p.hp < prevHp['M' + pi] ? 'hit' : '';
     const human = mode === 'human' && pi === HUMAN;
-    const sub = G.over ? (human ? 'Vous' : 'Adversaire')
-      : G.active === pi ? (human ? 'Votre tour' : `Adversaire — Tour ${p.turns}`) : (human ? 'En attente' : 'Adversaire');
+    const oppName = online && netNames ? netNames[pi] + (netRoom && netRoom.players[pi] && !netRoom.players[pi].connected ? ' · déconnecté' : '') : 'Adversaire';
+    const sub = online && !human && !G.over && G.active !== pi ? oppName : G.over ? (human ? 'Vous' : oppName)
+      : G.active === pi ? (human ? 'Votre tour' : `${oppName} — Tour ${p.turns}`) : (human ? 'En attente' : 'Adversaire');
     const backs = !human ? `<div class="backs" title="Cartes en main">${p.hand.map(() => '<i></i>').join('')}</div>` : '';
     const el = $(isTop ? 'plateTop' : 'plateBot');
     el.style.setProperty('--pc', f.color);
@@ -694,14 +958,14 @@
     if (canPow) cls.push('canPower');
     const atk = E.effAtk(G, pi, l);
     const atkCls = atk > d.atk ? 'buff' : atk < d.atk ? 'nerf' : '', hpCls = c.hp < c.maxHp ? 'dmg' : c.maxHp > d.hp ? 'buff' : '';
-    const badges = [c.frozen ? '❄️' : '', c.charm ? '🎶' : '', c.weak ? '🌀' : '', c.ward ? '🔰' : '', c.hidden ? '🌿' : '',
-      c.summoned && !d.charge ? '💤' : ''].filter(Boolean).map((b) => `<span>${b}</span>`).join('');
+    const badges = statusHTML(c, true);
+    const kws = [...new Set(linesOf(c.id).map((x) => x.k))].filter((k) => k !== 'pouvoir').map((k) => `<span>${H.icon(k)}</span>`).join('');
     const nm = d.name.length > 16 ? `<span style="font-size:${d.name.length > 20 ? 10 : 11}px">${d.name}</span>` : d.name;
     return `<div class="${cls.join(' ')}" style="--fc:${f.color};--hc:${rot(d.f, 'frame')}" data-uid="${c.uid}" data-t="S:${pi}:${l}">
       <div class="fr"></div><div class="art" style="background-image:url(${art(c.id)})"></div>
       <div class="co">${d.token ? '·' : d.awaken ? SHARD : d.cost}</div><div class="nm">${nm}</div>
       <div class="ft">${d.token ? 'Jeton' : d.awaken ? 'Éveil' : f.short}</div>
-      <div class="badges">${badges}</div>${d.fil ? `<div class="pw" title="Pouvoir : dépense 3 éclats du Fragment">◆3</div>` : ''}
+      <div class="badges">${badges}</div><div class="kws">${kws}</div>${d.fil ? `<div class="pw" title="Pouvoir : dépense 3 éclats du Fragment">◆3</div>` : ''}
       <div class="at ${atkCls}">${atk}</div><div class="hpv ${hpCls}">${c.hp}</div></div>`;
   }
 
@@ -758,9 +1022,42 @@
     prevFils = n;
   }
 
+  // Écran de fin : blason (Fragment couronné de lauriers, ou Fragment brisé), titre et phrase selon l'issue.
+  function crestSVG(kind) {
+    // couronne de lauriers : 8 feuilles par côté le long d'un arc autour du cristal
+    const leaves = (side) => Array.from({ length: 8 }, (_, i) => {
+      const t = (118 + i * 16) * Math.PI / 180, x0 = 75 + 58 * Math.cos(t), y = 82 + 58 * Math.sin(t);
+      const x = side < 0 ? x0 : 150 - x0, r = (118 + i * 16 - 180) * (side < 0 ? 1 : -1);
+      return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="5.5" ry="13" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+    }).join('');
+    const gem = `<path d="M75 26 L101 58 L88 124 L62 124 L49 58 Z" fill="url(#ovG-${kind})"/><path d="M75 26 L69 58 L75 124 L81 58 Z M49 58 H101" fill="none" stroke="#fff8e0" stroke-opacity=".55" stroke-width="1.4"/>`;
+    if (kind === 'lose') return `<svg viewBox="0 0 150 150"><defs><linearGradient id="ovG-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d2cc"/><stop offset="1" stop-color="#4a3434"/></linearGradient></defs>
+      <g transform="translate(-7 3) rotate(-8 62 90)"><path d="M75 26 L49 58 L62 124 L74 124 L70 102 L79 86 L71 68 L78 46 Z" fill="url(#ovG-${kind})"/></g>
+      <g transform="translate(7 6) rotate(9 88 90)"><path d="M75 26 L101 58 L88 124 L74 124 L70 102 L79 86 L71 68 L78 46 Z" fill="url(#ovG-${kind})"/></g>
+      <path d="M60 136 l6 -5 M88 138 l-4 -6 M74 140 l1 -7" stroke="#9a7f7a" stroke-width="2"/></svg>`;
+    return `<svg viewBox="0 0 150 150"><defs><linearGradient id="ovG-${kind}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="${kind === 'draw' ? '#c9cdd6' : '#f0cf7e'}"/><stop offset="1" stop-color="${kind === 'draw' ? '#5d6270' : '#8a5a1c'}"/></linearGradient></defs>
+      <g fill="${kind === 'draw' ? '#aab0bd' : '#d7b25e'}" stroke="#3a2608" stroke-width=".8">${leaves(-1)}${leaves(1)}</g>${gem}</svg>`;
+  }
+  function overHTML(w) {
+    const me = mode === 'human' ? HUMAN : 0, them = 1 - me;
+    let kind, title, sub;
+    if (oppGone) { kind = 'draw'; title = 'Partie interrompue'; sub = 'L’adversaire a quitté l’arène.'; }
+    else if (w === -1 || w === null) { kind = 'draw'; title = 'Égalité'; sub = 'Les deux Maîtres tombent ensemble. Aucun Fragment ne change de main.'; }
+    else if (mode !== 'human') { kind = 'win'; title = 'Victoire'; sub = `${TITLES[G.players[w].deckId]} l’emporte : le Fragment de ${F[G.players[1 - w].deckId].realm} change de main.`; }
+    else if (w === HUMAN) { kind = 'win'; title = 'Victoire'; sub = `Le Fragment de ${F[G.players[them].deckId].realm} rejoint le tien.`; }
+    else { kind = 'lose'; title = 'Défaite'; sub = `Ton Maître est tombé. ${F[G.players[them].deckId].realm} garde son Fragment.`; }
+    const col = kind === 'lose' ? '#c0392b' : kind === 'draw' ? '#9aa3b5' : F[G.players[w === null || w < 0 ? me : w].deckId].color;
+    return `<div class="ovBack"></div><div class="over ${kind}" style="--fc:${col}">
+      <div class="ovCrest"><div class="ovRays"></div>${crestSVG(kind)}</div>
+      <div class="ovTitle">${title}</div><div class="ovRule"></div><div class="ovSub">${sub}</div>
+      <div class="ovBtns">${oppGone ? '' : '<button class="primary" id="btnAgain">Rejouer</button>'}<button id="btnMenu2">Menu</button></div></div>`;
+  }
+
   let lastZoomDefault = null, powerReady = new Set();
+  // Ne remplace le contenu que s'il a changé : sinon la carte survolée retomberait puis se relèverait à chaque étape d'animation.
+  function setHTML(el, html) { if (el._html !== html) { el.innerHTML = html; el._html = html; } }
   function render() {
-    shown = {};
+    shown = {}; clearPreview();
     const bottom = mode === 'human' ? HUMAN : 0, top = 1 - bottom;
     const cands = candidates();
     powerReady = new Set(humanActs().filter((a) => a.type === 'fil').map((a) => a.clicks[0]));
@@ -769,7 +1066,7 @@
     $('stage').style.setProperty('--foe', fT.color); $('stage').style.setProperty('--me', fB.color);
     plateHTML(top, targets, true);
     plateHTML(bottom, targets, false);
-    $('lanes').innerHTML = lanesHTML(top, targets, false, 'opp') + lanesHTML(bottom, targets, mode === 'human', 'me');
+    setHTML($('lanes'), lanesHTML(top, targets, false, 'opp') + lanesHTML(bottom, targets, mode === 'human', 'me'));
     const cnt = (pi) => G.players[pi].board.filter(Boolean).length;
     $('oppCount').textContent = `${cnt(top)} / 3 créatures`;
     $('riftLabel').textContent = G.rideau ? 'Le Rideau tombe' : RIFT[G.players[bottom].deckId];
@@ -778,15 +1075,15 @@
     const me = G.players[bottom];
     const n = me.hand.length;
     if (mode === 'human') {
-      $('hand').innerHTML = me.hand.map((c, i) => {
+      setHTML($('hand'), me.hand.map((c, i) => {
         const playable = acts.some((a) => a.type === 'play' && a.idx === i);
         const cost = Math.max(0, C[c.id].cost - me.discount);
         const off = i - (n - 1) / 2;
         const isSel = sel && sel.src === 'h' + i;
         return `<div class="hs${isSel ? ' sel' : ''}" style="--x:${off * 116}px;--y:${Math.abs(off) * 7}px;--r:${off * 4}deg">` +
-          cardHTML(c, { cost, attrs: `data-h="${i}"`, extra: [playable ? 'playable' : '', isSel ? 'selected' : ''].filter(Boolean) }) + '</div>';
-      }).join('') || '<div class="empty">Main vide</div>';
-    } else $('hand').innerHTML = '';
+          cardHTML(c, { cost, owner: bottom, link: synWithBoard(c.id, bottom), attrs: `data-h="${i}"`, extra: [playable ? 'playable' : '', isSel ? 'selected' : ''].filter(Boolean) }) + '</div>';
+      }).join('') || '<div class="empty">Main vide</div>');
+    } else setHTML($('hand'), '');
 
     // Énergie : cristaux
     const cur = G.active === bottom ? me.energy : 0, mx = Math.max(me.energyMax || 0, cur);
@@ -803,7 +1100,7 @@
     $('btnEnd').disabled = !myTurn;
     $('endw').classList.toggle('off', !myTurn);
     const anyPlay = acts.some((a) => a.type !== 'end');
-    $('endRibbon').textContent = !myTurn ? (G.over ? 'Partie terminée' : 'Tour adverse') : anyPlay ? 'Actions disponibles' : 'Plus d’action possible';
+    $('endRibbon').textContent = !myTurn ? (G.over ? 'Partie terminée' : 'Tour adverse') : anyPlay ? 'Survole : aperçu' : 'Plus d’action possible';
     $('deckN').textContent = me.deck.length;
     $('discN').textContent = `Défausse : ${me.discard.length}${me.discount ? ' · prochaine carte −1' : ''}`;
 
@@ -818,13 +1115,14 @@
     else if (!G.over) pr = mode === 'watch' ? 'Les IA s’affrontent…' : 'L’adversaire réfléchit…';
     $('prompt').innerHTML = pr; $('prompt').classList.toggle('act', act);
     const cb = $('btnCancel'); if (cb) cb.onclick = () => { sel = null; render(); };
+    if (tuto) setTimeout(tutoTick, 0);
+    // la carte survolée reste survolée : on garde son panneau si elle est toujours là
+    if (hovUid !== null) { if (shown[hovUid] && document.querySelector(`#game [data-uid="${hovUid}"]`)) hoverCard(hovUid); else { hovUid = null; unhoverCard(); } }
 
     const w = E.winner(G);
-    $('banner').innerHTML = G.over
-      ? `<div class="over">${w === -1 || w === null ? 'Égalité' : (mode === 'human' ? (w === HUMAN ? '🏆 Victoire !' : '💀 Défaite') : `🏆 ${G.players[w].label} gagne`)}
-         <div><button class="primary" id="btnAgain">Rejouer</button><button id="btnMenu2">Menu</button></div></div>`
-      : '';
-    const again = $('btnAgain'); if (again) again.onclick = () => start(mode);
+    $('banner').innerHTML = G.over ? overHTML(w) : '';
+    const again = $('btnAgain');
+    if (again) again.onclick = online ? () => { netSend({ t: 'rematch' }); again.disabled = true; again.textContent = 'En attente…'; } : () => start(mode);
     const m2 = $('btnMenu2'); if (m2) m2.onclick = () => show('setup');
 
     $('log').innerHTML = logHTML();
@@ -842,13 +1140,157 @@
     G.players.forEach((p, pi) => { prevHp['M' + pi] = p.hp; p.board.forEach((c) => { if (c) { prevUids.add(c.uid); prevHp[c.uid] = c.hp; } }); });
   }
 
+  // ---------- Aide au survol : panneau d'explication et synergies ----------
+  const MENTION = [[/Gèle|Gel/, 'gel'], [/Affaibli/, 'affaibli'], [/Envoûte/, 'envout'], [/Sceau/, 'sceau'], [/Défausse forcée/, 'defausse'], [/Énergie/, 'energie']];
+  const partnersOf = (id) => new Set(H.synergiesOf(id, C[id].f).flatMap((s) => s.other));
+  function synWithBoard(id, pi) {
+    const ps = partnersOf(id);
+    return G.players[pi].board.some((c) => c && ps.has(c.id));
+  }
+  function kwHTML(s) {
+    const c = s.c, d = C[c.id], role = H.ROLE[c.id], seen = new Set();
+    const lines = linesOf(c.id);
+    let h = `<div class="kwH" style="--fc:${F[d.f].color}">${d.name}${role ? `<span class="role">${H.ROLES[role].name}</span>` : ''}</div>`;
+    h += `<div class="kwRole">${role ? H.ROLES[role].def : d.token ? 'Jeton : créé par un effet.' : ''}</div>`;
+    h += d.awaken ? `<div class="cost">Éveil : gratuit, quand ton Fragment a 6 éclats.</div>` : d.token ? '' : `<div class="cost">Coût : ${d.cost} Énergie</div>`;
+    h += `<div class="kwSec">Capacités</div>`;
+    for (const { k, n } of lines) {
+      const K = H.KW[k], def = seen.has(k) ? '' : K.def; seen.add(k);
+      h += `<div class="kwI" style="color:${K.col}">${H.icon(k)}<div><b>${K.name}</b>${n ? ` <i>· ${n}</i>` : ''}${def ? `<p>${def}</p>` : ''}</div></div>`;
+    }
+    const txt = lines.map((x) => x.t).join(' ');
+    const extra = MENTION.filter(([re, k]) => re.test(txt) && !seen.has(k)).map(([, k]) => k);
+    if (extra.length) {
+      h += `<div class="kwSec">Termes</div>`;
+      for (const k of extra) { const K = H.KW[k]; h += `<div class="kwI" style="color:${K.col}">${H.icon(k)}<div><b>${K.name}</b><p>${K.def}</p></div></div>`; }
+    }
+    const st = statusList(c, s.owner !== undefined && s.lane !== undefined);
+    if (st.length) {
+      h += `<div class="kwSec">En ce moment</div>`;
+      for (const [k, t] of st) { const K = H.KW[k]; h += `<div class="kwI" style="color:${K.col}">${H.icon(k)}<div><b>${t}</b><p>${K.def}</p></div></div>`; }
+    }
+    const sy = H.synergiesOf(c.id, d.f);
+    if (sy.length) {
+      h += `<div class="kwSec">Synergies</div>`;
+      for (const x of sy) h += `<div class="kwI" style="color:#ffd86b">${H.icon('lien')}<div><b>${x.other.map((o) => C[o].name).join(', ')}</b><p>${x.txt}</p></div></div>`;
+    }
+    return h;
+  }
+  function hoverCard(uid) {
+    const s = shown[uid];
+    document.querySelectorAll('#game .syn').forEach((e) => e.classList.remove('syn'));
+    if (!s) { $('kw').classList.remove('on'); return; }
+    $('kw').innerHTML = kwHTML(s); $('kw').classList.add('on');
+    const ps = partnersOf(s.c.id);
+    if (!ps.size) return;
+    document.querySelectorAll('#game [data-uid]').forEach((e) => {
+      const o = shown[+e.dataset.uid];
+      if (o && +e.dataset.uid !== uid && o.owner === s.owner && ps.has(o.c.id)) (e.classList.contains('bcard') || e.classList.contains('card')) && e.classList.add('syn');
+    });
+  }
+  function unhoverCard() { $('kw').classList.remove('on'); document.querySelectorAll('#game .syn').forEach((e) => e.classList.remove('syn')); }
+
+  // ---------- Aperçu du combat de fin de tour ----------
+  function drawPreview(a) {
+    const pv = $('pv');
+    if (!G || G.over || mode !== 'human' || G.active !== HUMAN || busy) { pv.innerHTML = ''; return; }
+    const P = E.previewCombat(G, HUMAN, a), foe = 1 - HUMAN;
+    const pos = (p, l) => { const el = elAt(`S:${p}:${l}`); return el ? stageXY(el) : null; };
+    const plate = stageXY($('plateTop'));
+    let h = '<defs><marker id="pvT" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="tip" d="M0 0L10 5 0 10z"/></marker>'
+      + '<marker id="pvM" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path class="tip m" d="M0 0L10 5 0 10z"/></marker></defs>';
+    for (const at of P.attacks) {
+      const A = pos(at.p, at.l); if (!A) continue;
+      if (at.tl !== null) {
+        const B = pos(at.tp, at.tl); if (!B) continue;
+        h += `<path class="arr" marker-end="url(#pvT)" d="M${A.x} ${A.y - 70} L${B.x} ${B.y + 74}"/>`;
+      } else {
+        const x1 = A.x, y1 = A.y - 70, x2 = plate.x + 40, y2 = plate.y + 26;
+        h += `<path class="arr m" marker-end="url(#pvM)" d="M${x1} ${y1} Q${x1} ${y2 + 60} ${x2} ${y2}"/>`;
+      }
+    }
+    for (const u of P.units) {
+      const B = pos(u.p, u.l); if (!B) continue;
+      if (u.dies) h += `<g class="skull" transform="translate(${B.x - 30} ${B.y - 52})"><rect x="-8" y="-6" width="76" height="114" rx="4"/><svg x="6" y="14" width="48" height="48" viewBox="0 0 24 24" fill="currentColor">${H.I.mort}</svg></g>`;
+      if (u.dmg > 0) h += `<g class="dmg"><circle cx="${B.x + 40}" cy="${B.y - 40}" r="15"/><text x="${B.x + 40}" y="${B.y - 39}">-${u.dmg}</text></g>`;
+    }
+    for (const i of P.idle) {
+      const B = pos(HUMAN, i.l); if (!B) continue;
+      const t = i.why === 'gel' ? 'Gelée : ne frappe pas' : i.why === 'envout' ? 'Envoûtée : ne frappe pas' : 'Posée ce tour : attend';
+      h += `<g class="idle"><rect x="${B.x - 62}" y="${B.y - 96}" width="124" height="18" rx="2"/><text x="${B.x}" y="${B.y - 83}">${t}</text></g>`;
+    }
+    if (P.master[foe] > 0) h += `<g class="mdmg"><text x="${plate.x + 150}" y="${plate.y + 36}">-${P.master[foe]} PV</text>${P.hpAfter[foe] <= 0 ? `<text class="fatal" x="${plate.x + 150}" y="${plate.y + 56}">COUP FATAL</text>` : ''}</g>`;
+    if (!P.attacks.length && !P.idle.length) h += `<g class="lbl"><rect x="532" y="370" width="280" height="22" rx="2"/><text x="672" y="385">Aucune de tes créatures ne frappera ce tour</text></g>`;
+    pv.innerHTML = h;
+  }
+  const clearPreview = () => { $('pv').innerHTML = ''; };
+
+  // ---------- Tutoriel ----------
+  // Partie guidée Forge contre Ténèbres : main et pioche fixées, un conseiller explique chaque étape.
+  function tutoSetup() {
+    const order = (p, hand, top) => {
+      const all = [...p.hand, ...p.deck], take = (id) => all.splice(all.findIndex((c) => c.id === id), 1)[0];
+      p.hand = hand.map(take); const t = top.map(take); p.deck = [...all, ...t.reverse()];   // pioche : la dernière carte sort en premier
+    };
+    order(G.players[0], ['apprenti', 'mineur', 'nain'], ['golem', 'forgeron']);
+    order(G.players[1], ['epouvantail', 'fossoyeur', 'sorciere'], ['pantin']);
+  }
+  const me0 = () => G.players[HUMAN];
+  const onBoard = (id) => me0().board.some((c) => c && c.id === id);
+  const handCard = (id) => { const i = me0().hand.findIndex((c) => c.id === id); return i < 0 ? null : document.querySelector(`#hand [data-h="${i}"]`); };
+  const TUTO = [
+    { at: [430, 250], txt: `<b>Bienvenue dans l'arène !</b> Ton but : faire tomber le <b>Maître</b> adverse (en haut à gauche, 12 PV) à 0. Tu joues la <b>Forge</b> contre les <b>Ténèbres</b>.<br>En bas, tes 3 emplacements. En haut, ceux de l'adversaire.`, next: true },
+    { at: [780, 96], hi: () => $('gems'), txt: `Voici ton <b>Énergie</b> : c'est ce qui paie tes cartes. Le chiffre en haut à gauche d'une carte est son <b>coût</b>.<br>Comme tu commences, tu n'as que <b>1 Énergie</b> à ce premier tour. Ensuite : 3, puis 4, puis 5 (le maximum). L'Énergie non dépensée est perdue.`, next: true },
+    { at: [330, 300], hi: () => handCard('apprenti'), only: 'apprenti', until: () => (sel && sel.src.startsWith('h')) || onBoard('apprenti'),
+      txt: `Clique sur <b>l'Apprenti Forgeron</b> (coût 1) dans ta main.<br>Survole une carte pour lire ce qu'elle fait : sa grande version s'affiche à gauche, avec l'explication de chaque mot-clé.` },
+    { at: [330, 300], hi: () => [...document.querySelectorAll('.lane.me.target')], until: () => onBoard('apprenti'),
+      txt: `Clique un emplacement <b>Invoquer</b> en surbrillance.<br>Astuce : <b>le couloir compte</b>. Ta créature attaquera ce qui est en face d'elle, ou le Maître si le couloir d'en face est vide.` },
+    { at: [770, 196], hi: () => $('frag'), txt: `Ton <b>Fragment</b> gagne un éclat ◆ à chaque créature posée (et quand tu perds une créature ou des PV).<br>À <b>3 éclats</b> : un bonus par tour. À <b>6</b> : l'<b>Éveil</b>, ta carte légendaire. On y revient.`, next: true },
+    { at: [760, 318], hi: () => $('endw'), until: () => me0().turns >= 2,
+      txt: `Ta créature vient d'être posée : <b>elle ne frappe pas ce tour</b> (sauf celles qui ont <b>Charge</b>).<br><b>Survole « Fin de tour »</b> : l'aperçu montre ce qui va se passer. Puis clique pour finir ton tour.` },
+    { at: [330, 300], hi: () => handCard('mineur'), only: 'mineur', until: () => onBoard('mineur'),
+      txt: `L'adversaire a joué. Tu as maintenant <b>3 Énergie</b>.<br>Pose le <b>Mineur</b> (coût 2) : <b>Début de tour : +1 Énergie</b>. Chaque tour, tu auras une Énergie d'avance. C'est un <b>Moteur</b> : à poser tôt.` },
+    { at: [760, 318], hi: () => $('endw'), until: () => me0().turns >= 3,
+      txt: `<b>Survole « Fin de tour »</b> : les <b>flèches</b> montrent qui frappe qui, les <b>-N</b> les dégâts, la <b>tête de mort</b> les créatures qui vont mourir.<br>Puis termine ton tour.` },
+    { at: [330, 300], hi: () => handCard('nain'), only: 'nain', until: () => onBoard('nain'),
+      txt: `Grâce au Mineur, tu as <b>5 Énergie</b> au lieu de 4.<br>Pose le <b>Nain</b> (coût 3). <b>Assaut : +2 ATQ</b> quand il attaque une créature : place-le <b>en face d'une créature ennemie</b>.` },
+    { at: [330, 112], hi: () => $('zoom'), txt: `<b>Survole n'importe quelle carte</b>, à toi ou à l'adversaire : le panneau explique ses capacités, son <b>rôle</b> (Ouverture, Moteur, Finisseur…) et ses <b>synergies</b>.<br>Les cartes qui vont avec elle s'illuminent avec l'étiquette <b>Synergie</b>. Un maillon doré sur une carte de ta main = elle va avec une de tes créatures en jeu.`, next: true },
+    { at: [770, 196], hi: () => $('frag'), txt: `À <b>3 éclats</b>, une fois par tour : <b>Puiser</b> (+1 Énergie tout de suite) <b>ou</b> le <b>pouvoir ◆3</b> d'une créature qui a le losange ◆3 (clique-la sur le plateau).<br>À <b>6 éclats</b> : <b>Éveil</b>, une fois par partie. Pour la Forge, les Frères de l'Enclume.`, next: true },
+    { at: [470, 52], hi: () => $('btnGuide'), txt: `Le bouton <b>? Guide</b> contient les règles, tous les mots-clés et le <b>plan de jeu de chaque faction</b> (le tien et celui de l'adversaire).<br>À toi de jouer : finis la partie !`, next: 'Terminer' },
+  ];
+  function rectOf(el) {
+    const s = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / 1344;
+    return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
+  }
+  function coachOff() { const c = $('coach'); if (c) c.classList.remove('on'); document.querySelectorAll('.coachHi').forEach((e) => e.remove()); }
+  function tutoTick() {
+    if (!tuto) return coachOff();
+    let st = TUTO[tuto.i];
+    while (st && st.until && st.until()) { tuto.i++; st = TUTO[tuto.i]; }
+    if (!st || G.over) { tuto = null; return coachOff(); }
+    coachOff();
+    if (busy || G.active !== HUMAN) return;
+    const c = $('coach');
+    c.style.left = st.at[0] + 'px'; c.style.top = st.at[1] + 'px';
+    c.innerHTML = `<div class="ct">Tutoriel · ${tuto.i + 1} / ${TUTO.length}</div>${st.txt}
+      <div class="cb"><span>${st.next ? '' : 'À toi de jouer'}</span><span>${st.next ? `<button class="primary" id="coachNext">${st.next === true ? 'Suivant' : st.next}</button>` : ''} <button id="coachSkip">Passer</button></span></div>`;
+    c.classList.add('on');
+    let el = st.hi && st.hi();
+    if (Array.isArray(el)) el = el.length ? el : null;
+    if (el) { const rs = [].concat(el).map(rectOf), x = Math.min(...rs.map((q) => q.x)), y = Math.min(...rs.map((q) => q.y));
+      const r = { x, y, w: Math.max(...rs.map((q) => q.x + q.w)) - x, h: Math.max(...rs.map((q) => q.y + q.h)) - y }, d = document.createElement('div'); d.className = 'coachHi';
+      Object.assign(d.style, { left: r.x - 6 + 'px', top: r.y - 6 + 'px', width: r.w + 12 + 'px', height: r.h + 12 + 'px' }); $('stage').appendChild(d); }
+    const nx = $('coachNext'); if (nx) nx.onclick = () => { tuto.i++; tutoTick(); };
+    $('coachSkip').onclick = () => { tuto = null; coachOff(); };
+  }
+
   // ---------- Interaction ----------
   function select(src) { sel = { src, clicks: [] }; advance(); }
   function advance() {
     const cs = candidates();
     if (!cs.length) { sel = null; render(); return; }
     const done = cs.find((a) => a.clicks.length === sel.clicks.length);
-    if (done && (cs.length === 1 || cs.every((a) => a.clicks.length === sel.clicks.length))) { sel = null; E.applyAction(G, HUMAN, done); playFx(); return; }
+    if (done && (cs.length === 1 || cs.every((a) => a.clicks.length === sel.clicks.length))) { sel = null; if (online) { busy = true; render(); netSend({ t: 'act', a: done }); return; } E.applyAction(G, HUMAN, done); playFx(); return; }
     render();
   }
   function clickTarget(t) {
@@ -859,13 +1301,33 @@
   $('game').addEventListener('click', (e) => {
     if (busy || mode !== 'human' || G.active !== HUMAN || G.over) return;
     const h = e.target.closest('[data-h]');
-    if (h) { const src = 'h' + h.dataset.h; if (sel && sel.src === src) { sel = null; render(); } else select(src); return; }
+    if (h) {
+      const src = 'h' + h.dataset.h;
+      const only = tuto && TUTO[tuto.i] && TUTO[tuto.i].only;
+      if (only && G.players[HUMAN].hand[+h.dataset.h].id !== only) { h.classList.add('nope'); setTimeout(() => h.classList.remove('nope'), 400); return; }
+      if (sel && sel.src === src) { sel = null; render(); } else select(src); return;
+    }
     const t = e.target.closest('[data-t]');
     if (!t) return;
     if (!sel && powerReady.has(t.dataset.t)) { sel = { src: 'fil', clicks: [] }; clickTarget(t.dataset.t); return; }
     clickTarget(t.dataset.t);
   });
-  $('game').addEventListener('mouseover', (e) => { const c = e.target.closest('[data-uid]'); if (c) zoom(+c.dataset.uid); });
+  let hovUid = null;
+  $('game').addEventListener('mouseover', (e) => {
+    const c = e.target.closest('[data-uid]');
+    if (c) { const u = +c.dataset.uid; zoom(u); if (u !== hovUid) { hovUid = u; hoverCard(u); } }
+    else if (hovUid !== null) { hovUid = null; unhoverCard(); }
+    // aperçu : survol de « Fin de tour », ou d'un emplacement pendant qu'on pose une carte
+    if (e.target.closest('#endw')) { drawPreview(null); return; }
+    const t = e.target.closest('[data-t]');
+    if (sel && t) {
+      const cs = candidates().filter((a) => a.clicks[sel.clicks.length] === t.dataset.t);
+      const full = cs.find((a) => a.clicks.length === sel.clicks.length + 1) || cs[0];
+      if (full) { drawPreview(full); return; }
+    }
+    clearPreview();
+  });
+  $('game').addEventListener('mouseleave', () => { hovUid = null; unhoverCard(); clearPreview(); });
   $('btnTension').onclick = () => select('tension');
   $('btnApo').onclick = () => select('apo');
   $('btnEnd').onclick = endHumanTurn;
@@ -879,6 +1341,7 @@
   async function endHumanTurn() {
     if (busy || G.active !== HUMAN || G.over) return;
     sel = null;
+    if (online) { busy = true; render(); netSend({ t: 'end' }); return; }
     E.endTurn(G);
     const g = gen; await playFx(); if (g !== gen) return;
     if (!G.over && isAI(G.active)) runAI();
@@ -1006,6 +1469,74 @@
     }
   }
 
+
+  // ---------- En ligne ----------
+  // La partie vit sur le serveur (server/server.js) : on lui envoie nos coups, il renvoie l'état
+  // (sans la main adverse) et la liste des étapes à animer.
+  let net = null, inbox = Promise.resolve();
+  const NETKEY = 'aetherys.online';
+  function netMsg(html, err) { const m = $('netMsg'); m.innerHTML = html; m.classList.toggle('err', !!err); }
+  function netConnect() {
+    return new Promise((res, rej) => {
+      if (net && net.readyState === 1) return res(net);
+      if (location.protocol === 'file:') return rej();
+      const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+      ws.onopen = () => { net = ws; res(ws); };
+      ws.onerror = () => rej();
+      ws.onmessage = (e) => onNet(JSON.parse(e.data));
+      ws.onclose = () => { if (net === ws) net = null; if (online) { badge('Connexion perdue… reconnexion'); setTimeout(netResume, 1500); } };
+    });
+  }
+  const netSend = (m) => { if (net && net.readyState === 1) net.send(JSON.stringify(m)); };
+  function badge(txt) { const b = $('netBadge'); b.textContent = txt || ''; b.style.display = txt ? 'block' : 'none'; }
+  function netResume() {
+    const saved = JSON.parse(sessionStorage.getItem(NETKEY) || 'null');
+    if (!saved) return;
+    netConnect().then(() => netSend({ t: 'resume', code: saved.code, token: saved.token })).catch(() => { if (online) setTimeout(netResume, 3000); });
+  }
+  function netLeave() {
+    netSend({ t: 'leave' }); sessionStorage.removeItem(NETKEY);
+    online = false; netRoom = null; netNames = null; oppGone = false; badge('');
+  }
+  function onNet(m) {
+    if (m.t === 'joined') { sessionStorage.setItem(NETKEY, JSON.stringify({ code: m.code, token: m.token })); HUMAN = m.you; badge(''); }
+    else if (m.t === 'room') {
+      netRoom = m;
+      if (m.status === 'waiting' && $('game').style.display === 'none')
+        netMsg(`Code de la partie<br><span class="code">${m.code}</span><br>Donne ce code à ton adversaire. En attente de son arrivée… <button id="btnCancelNet">Annuler</button>`);
+      const c = $('btnCancelNet'); if (c) c.onclick = () => { netLeave(); netMsg(''); };
+      if (online && G) render();
+    }
+    else if (m.t === 'state') inbox = inbox.then(() => netState(m)).catch((e) => console.error(e));
+    else if (m.t === 'error') { if (online && $('game').style.display !== 'none') { busy = false; toast(m.msg, '#ff6b6b'); } else netMsg(m.msg, true); }
+    else if (m.t === 'oppLeft') { if (online) { oppGone = true; badge(''); if (G) { G.over = true; render(); } } }
+    else if (m.t === 'rematch' && m.who !== m.you) toast('L’adversaire veut une revanche', '#f3d58e');
+    else if (m.t === 'resumeFailed') { sessionStorage.removeItem(NETKEY); if (online) { online = false; badge('Partie introuvable sur le serveur.'); } }
+  }
+  async function netState(m) {
+    HUMAN = m.you; netNames = m.names;
+    if (!online || m.reason === 'start' || m.reason === 'resume') {
+      clearTimeout(aiTimer); online = true; oppGone = false; mode = 'human'; sel = null; lastZoomDefault = null; prevFils = null;
+      $('zoom').innerHTML = ''; prevUids = new Set(); prevHp = {}; gen++; busy = false; $('fxl').innerHTML = ''; netMsg('');
+      ['setup', 'collection', 'game'].forEach((v) => $(v).style.display = v === 'game' ? '' : 'none');
+      document.querySelector('header').style.display = 'none'; fitStage();
+    }
+    const g = m.state; g.fx = m.fx; g.fxOn = false; g.silent = true;
+    G = g; sel = null; busy = false;
+    await playFx();
+  }
+  $('pseudo').value = localStorage.getItem('aetherys.name') || '';
+  const pseudo = () => { const n = $('pseudo').value.trim() || 'Joueur'; localStorage.setItem('aetherys.name', n); return n; };
+  const needServer = () => netMsg('Le jeu en ligne demande le serveur Aethérys : dans <b>prototype/server</b>, lance <b>npm start</b> puis ouvre <b>http://localhost:3000</b>.', true);
+  $('btnCreate').onclick = () => netConnect().then(() => netSend({ t: 'create', name: pseudo(), faction: myF })).catch(needServer);
+  $('btnJoin').onclick = () => {
+    const code = $('joinCode').value.trim().toUpperCase();
+    if (code.length !== 4) return netMsg('Entre le code à 4 caractères donné par ton adversaire.', true);
+    netConnect().then(() => netSend({ t: 'join', code, name: pseudo(), faction: myF })).catch(needServer);
+  };
+  $('joinCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btnJoin').click(); });
+  netResume();
+
   // ---------- IA ----------
   function runAI() {
     clearTimeout(aiTimer);
@@ -1013,7 +1544,7 @@
     const step = async () => {
       if (g !== gen) return;
       if (G.over || !isAI(G.active)) { render(); return; }
-      const a = E.aiChooseAction(G, 3);
+      const a = E.aiChooseAction(G, tuto ? 1 : 3);
       if (a) E.applyAction(G, G.active, a); else E.endTurn(G);
       await playFx();
       if (g !== gen) return;
@@ -1089,6 +1620,7 @@
         <div class="muted" style="font-size:12px">Cases : % de victoires de la faction en ligne contre la faction en colonne.</div>`;
     });
   };
+  renderPicks();
 })();
 </script>
 </body>

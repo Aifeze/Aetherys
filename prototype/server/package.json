@@ -1,0 +1,16 @@
+{
+  "name": "aetherys-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serveur de parties en ligne d'Aethérys (sert aussi le prototype)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}

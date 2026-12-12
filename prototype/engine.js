@@ -442,9 +442,9 @@
       }
       const a = attackValue(G, pi, lane, t, tl);
       c.attacked = true;
-      fx(G, 'atk', { p: pi, l: lane, tp: o, tl: t ? tl : null });
+      const r = t ? (c.id === 'cavalier' ? 0 : effAtk(G, o, tl)) : 0;
+      fx(G, 'atk', { p: pi, l: lane, tp: o, tl: t ? tl : null, a, r });
       if (t) {
-        const r = c.id === 'cavalier' ? 0 : effAtk(G, o, tl);
         const dealt = damageCreature(G, o, tl, a, true);
         const taken = damageCreature(G, pi, lane, r, true);
         log(G, `⚔️ ${nm(c)} (${a}) attaque ${nm(t)}${c.id === 'cavalier' ? ' (pas de riposte)' : ` qui riposte (${r})`}.`);
@@ -465,6 +465,30 @@
         fx(G, 'step');
       }
     }
+  }
+
+  // Aperçu : ce que donnerait le combat de fin de tour (après l'action `a`, si fournie), sans toucher à la partie.
+  // Renvoie les attaques prévues, les créatures qui mourraient, les dégâts aux Maîtres et les créatures qui ne frappent pas.
+  function previewCombat(G, pi, a) {
+    const g = cloneG(G); g.silent = false; g.log = []; g.fxOn = true; g.fx = [];
+    if (a) applyAction(g, pi, a);
+    const hp0 = g.players.map((p) => p.hp), on0 = {};
+    g.players.forEach((p, k) => p.board.forEach((c, l) => { if (c) on0[c.uid] = { p: k, l, id: c.id, hp: c.hp }; }));
+    g.fx = [];
+    if (!g.over) combat(g);
+    const attacks = [];
+    for (const e of g.fx) if (e.k === 'atk') attacks.push({ p: e.p, l: e.l, tp: e.tp, tl: e.tl });
+    const after = {};
+    g.players.forEach((p) => p.board.forEach((c) => { if (c) after[c.uid] = c.hp; }));
+    const units = Object.entries(on0).map(([uid, u]) => ({ p: u.p, l: u.l, id: u.id, dmg: after[uid] === undefined ? u.hp : u.hp - after[uid], dies: after[uid] === undefined }))
+      .filter((u) => u.dmg !== 0 || u.dies);
+    const idle = [];
+    g.players[pi].board.forEach((c, l) => {
+      if (!c || !on0[c.uid] || attacks.some((x) => x.p === pi && x.l === l)) return;
+      const why = c.frozen ? 'gel' : c.charm ? 'envout' : c.summoned && !CARDS[c.id].charge ? 'pose' : null;
+      if (why) idle.push({ l, why });
+    });
+    return { attacks, units, idle, master: g.players.map((p, k) => hp0[k] - p.hp), hpAfter: g.players.map((p) => p.hp), over: g.over };
   }
 
   function endTurn(G) {
@@ -784,7 +808,7 @@
 
   const Engine = {
     CARDS, FACTIONS, DECKS: FACTIONS, LANES, MAX_FILS, T,
-    newGame, legalActions, applyAction, endTurn, winner, aiChooseAction, aiPlayTurn, simulateGame, cloneG, effAtk,
+    newGame, legalActions, applyAction, endTurn, winner, previewCombat, aiChooseAction, aiPlayTurn, simulateGame, cloneG, effAtk,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
